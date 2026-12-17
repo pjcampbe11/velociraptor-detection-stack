@@ -16,7 +16,8 @@
 #   PUBLIC_HOSTNAME   DNS name or IP that endpoints will connect to (required). It is baked into
 #                     the client config, so use something stable: an Azure DNS label or an EC2 Elastic IP.
 #   VELO_VERSION      default 0.77.4
-#   VELO_SHA256       optional sha256 of the linux-amd64 binary; checked if given (recommended)
+#   VELO_SHA256       optional sha256 of the release download, checked if given (recommended).
+#                     From 0.77.3 on that is the linux-amd64.gz file; for older releases, the plain binary.
 #   FRONTEND_PORT     default 8000
 #
 # Output on the VM:
@@ -38,14 +39,22 @@ log() { echo "[velociraptor-setup] $*"; }
 
 # --- 1. binary ---------------------------------------------------------------------------
 if [[ ! -x "$BIN" ]] || ! grep -q "$VELO_VERSION" <<<"$("$BIN" version 2>/dev/null)"; then
-  url="https://github.com/Velocidex/velociraptor/releases/download/v${VELO_VERSION}/velociraptor-v${VELO_VERSION}-linux-amd64"
-  log "downloading $url"
-  curl -fsSL -o /tmp/velociraptor "$url"
-  if [[ -n "${VELO_SHA256:-}" ]]; then
-    echo "${VELO_SHA256}  /tmp/velociraptor" | sha256sum -c - || { log "sha256 mismatch - stopping"; exit 1; }
+  base="https://github.com/Velocidex/velociraptor/releases/download/v${VELO_VERSION}/velociraptor-v${VELO_VERSION}-linux-amd64"
+  # 0.77.3 and later publish the Linux binary only as .gz; older releases publish it plain.
+  log "downloading $base.gz"
+  if curl -fsSL -o /tmp/velociraptor.gz "$base.gz"; then
+    dl=/tmp/velociraptor.gz
   else
-    log "WARNING: VELO_SHA256 not set; binary not hash-checked. sha256 is: $(sha256sum /tmp/velociraptor | cut -d' ' -f1)"
+    log "no .gz for $VELO_VERSION; downloading $base"
+    curl -fsSL -o /tmp/velociraptor "$base"
+    dl=/tmp/velociraptor
   fi
+  if [[ -n "${VELO_SHA256:-}" ]]; then
+    echo "${VELO_SHA256}  $dl" | sha256sum -c - || { log "sha256 mismatch - stopping"; exit 1; }
+  else
+    log "WARNING: VELO_SHA256 not set; download not hash-checked. sha256 is: $(sha256sum "$dl" | cut -d' ' -f1)"
+  fi
+  [[ "$dl" == /tmp/velociraptor.gz ]] && gunzip -f /tmp/velociraptor.gz
   install -m 0755 /tmp/velociraptor "$BIN"
 fi
 
