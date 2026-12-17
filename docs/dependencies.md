@@ -10,7 +10,7 @@ has a new hash.
 | Component | Tested version | Get it from | Verify |
 |---|---|---|---|
 | Velociraptor (Windows) | 0.77.4 | [github.com/Velocidex/velociraptor/releases](https://github.com/Velocidex/velociraptor/releases) `velociraptor-v0.77.4-windows-amd64.exe` | Authenticode **Valid**, signer `CN=Rapid7 LLC, O=Rapid7 LLC, L=Boston`. SHA-256 of the demo binary: `4570025C080537AE2D5EB6780E84A4439E05BAE42811D9891761F54DA117A36A` |
-| Velociraptor (Linux, cloud server) | 0.77.4 | same page, `velociraptor-v0.77.4-linux-amd64` | set `VELO_SHA256` to the release page's hash; the bootstrap refuses a mismatch |
+| Velociraptor (Linux, cloud server) | 0.77.4 | same page, `velociraptor-v0.77.4-linux-amd64.gz` (gzipped since 0.77.3) | SHA-256 of the .gz: `890c1b8458276909cfbbfb2edad2e0b9c31672b95532e41516c39d2537925157`. Set `VELO_SHA256` to it; the bootstrap refuses a mismatch |
 | Python | 3.12.10 (3.10+ works) | python.org or `winget install Python.Python.3.12` | |
 | Npcap (Suricata capture) | 1.90 installer, driver 1.90 | [npcap.com](https://npcap.com/#download) `npcap-1.90.exe` | installer signer `Nmap Software LLC`; driver signed by Microsoft Windows Hardware Compatibility Publisher. Installer SHA-256 used: `682B57E1C05EF375931975C9D6DED40888F4BFDF9F4B11571E654F962F1199B6`. Install in **WinPcap-compatible mode** |
 | Suricata | 8.0.9 | [suricata.io/download](https://suricata.io/download/) `Suricata-8.0.9-1-64bit.msi` | MSI signer `Open Information Security Foundation` (the installer checks it). MSI SHA-256 used: `6A63F3B9E76B72EE62EEB14170214685ECC74EE475C016174B94F4699C1F9CB3`. Note: `suricata.exe` itself is not Authenticode-signed |
