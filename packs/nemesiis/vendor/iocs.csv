@@ -1,0 +1,112 @@
+indicator,type,context,source,reported
+129.226.91.205,ip,PowerShell reverse shell from a domain controller (port 8081),Huntress; Field Effect,2026-12-10
+38.102.85.181,ip,Invoke-ConPtyShell reverse shell,Huntress,2026-12-10
+45.39.198.18,ip,Hosts install.ps1,Huntress,2026-12-10
+c05.45-39-198-18.sslip.io,domain,Hosts install.ps1,Huntress,2026-12-10
+104.243.43.115,ip,Private mining pool (port 443),Huntress,2026-12-10
+149.104.111.71,ip,Payload host,Huntress; Field Effect; ThreatDefence,2026-12-10
+149.56.17.168,ip,Follow-on infrastructure (port 8384),Huntress,2026-12-10
+132.243.175.158,ip,Follow-on infrastructure (port 8008),Huntress,2026-12-10
+134.255.225.217,ip,Follow-on infrastructure (port 8082),Huntress,2026-12-10
+38.242.137.130,ip,Follow-on infrastructure (port 7000),Huntress,2026-12-10
+180.71.194.241,ip,Follow-on infrastructure (port 4999),Huntress,2026-12-10
+59.96.60.100,ip,Follow-on infrastructure (port 6767),Huntress,2026-12-10
+179.43.175.22,ip,FleetAgent V8 C2,Blackpoint; Field Effect,2026-12-10
+179.43.175.22.nip.io,domain,FleetAgent V8 C2 (wss://.../agent),Blackpoint; Field Effect,2026-12-10
+38.33.137.165,ip,Cobalt Strike server,ThreatDefence,2026-12-11
+kaquanhao.oss-cn-hongkong.aliyuncs.com,domain,NukeRAT download,Huntress,2026-12-10
+td-pool-01.f1push-eino.workers.dev,domain,TDGate bootstrap / mining pool,Huntress; Blackpoint; Field Effect,2026-12-10
+888317.xyz,domain,TDGate C2,Blackpoint; Field Effect,2026-12-10
+un.info.np,domain,Web shell related host,Huntress,2026-12-10
+filebin.net/nemesiis2026/,url_path,Script hosting path,Field Effect,2026-12-10
+23.95.230.28,ip,Exploit source,Blackpoint,2026-12-09
+38.91.106.5,ip,Exploit source,Blackpoint,2026-12-09
+67.220.72.79,ip,Exploit source,Blackpoint,2026-12-09
+134.209.196.5,ip,Exploit source,Blackpoint,2026-12-09
+211.167.32.172,ip,Exploit source,Blackpoint,2026-12-09
+45.248.9.172,ip,Exploit source,Field Effect,2026-12-10
+45.86.68.64,ip,Exploit source,Field Effect,2026-12-10
+23.166.88.6,ip,Exploit source,Field Effect,2026-12-10
+38.114.120.119,ip,Exploit source,Field Effect,2026-12-10
+1a7e72ba208a6bf250530ff5b7796fda7aa23fb7db9ddcde0f894675b48529c0,sha256,recovery-stage.ps1,Huntress,2026-12-10
+1e2d3265e4b6eb47f79a5b0aa7c81e809aece78f302b328054dce44be4e11e96,sha256,Administrator_svc.ps1,Huntress,2026-12-10
+3759c83512fb5e5012177285393a5ddcc3b221ca426373da997d5dd7dc029adb,sha256,Batch script "f",Huntress,2026-12-10
+904f2ba6d5a4d7d1987170f87d21b6d8c2cb32dc17bb2a3576e168ea2fd6dbb9,sha256,EfsRuntime.cs.gz,Huntress,2026-12-10
+92e0ef107b8f1091b57d552075417d246cb2ece5abef48c85da58d63c4bb7bbd,sha256,"x" script / Variant D loader,Huntress; Field Effect,2026-12-10
+99d8cac47b4375cc521d625fdbb3ef80dd735fb0b698c79b5d43dac1fb974820,sha256,ASPX web shell,Huntress,2026-12-10
+9b37d451a5ff56a337a5398713326e98b07f70c672e3a1fd642dfc68a016d97b,sha256,Rust miner dropper,Huntress,2026-12-10
+f004643f...cc41,sha256_partial,TDGate nw.exe (full hash on Blackpoint page),Blackpoint; Field Effect,2026-12-10
+f7ad94dd...8579,sha256_partial,avkiller_2d.zip (full hash on Blackpoint page),Blackpoint,2026-12-10
+64e12790...8cdb,sha256_partial,WINMM.dll side-load (full hash on source page),Blackpoint; Field Effect,2026-12-10
+a976f0d5...e01,sha256_partial,config_oegzvp.tmp protected payload (full hash on source page),Blackpoint; Field Effect,2026-12-10
+958313a5...2a93e,sha256_partial,FleetAgent V8 (full hash on Blackpoint page),Blackpoint,2026-12-10
+9783cdd4...86d8,sha256_partial,zoom.exe used for side-loading (full hash on Field Effect page),Field Effect,2026-12-10
+848b00a1...2259,sha256_partial,cve.exe (full hash on Field Effect page),Field Effect,2026-12-10
+C:\Windows\Temp\o_??????.txt,file_path,Two-request loader output,Huntress,2026-12-10
+C:\Windows\Temp\KB<digits>.tmp,file_path,Command output,Huntress,2026-12-10
+C:\Windows\Temp\gp.exe,file_path,GodPotato,Huntress; ThreatDefence,2026-12-10
+C:\Windows\Temp\svchost.exe,file_path,TDGate (run with --bypass),Huntress; Field Effect,2026-12-10
+C:\Windows\Temp\svchost.exe_N.b64,file_path,Base64 chunks joined into svchost.exe,Field Effect,2026-12-10
+C:\ProgramData\winsvc.exe,file_path,Payload with six persistence methods,Field Effect,2026-12-10
+%APPDATA%\Microsoft\EdgeUpdate\winsvc.exe,file_path,Payload,Blackpoint,2026-12-10
+C:\ProgramData\netsvc\,file_path,Defender exclusion target,Huntress,2026-12-10
+%TEMP%\EdgeComponentStaging\,file_path,Embedded Python 3.11.7 backdoor,Huntress,2026-12-10
+C:\Users\Public\AGHelper_x64.exe,file_path,Payload,Field Effect,2026-12-10
+%Startup%\MicrosoftEdgeUpdate.cmd,file_path,Persistence,Huntress,2026-12-10
+inetpub\wwwroot\w<8 hex>.aspx,file_path,Web shell (Base64 command in param p),Field Effect,2026-12-10
+_vti_<6 hex>.aspx,file_name,Web shell in aspnet_client / system_web / Config / App_Start,Huntress,2026-12-10
+m15.dll,file_name,RD Gateway module that holds machineKey in memory,Huntress,2026-12-10
+avkiller_2d.zip,file_name,AV killer package,Blackpoint; Field Effect,2026-12-10
+nw.exe,file_name,TDGate,Blackpoint,2026-12-10
+MicrosoftEdgeUpdateTask<4 hex>,scheduled_task,Persistence,Huntress,2026-12-10
+WinUpdateZUJS3,scheduled_task,Persistence,Blackpoint,2026-12-10
+WinComponentJVHZF,scheduled_task,Persistence,Blackpoint,2026-12-10
+WinUpdateE7RH,registry_run_value,Persistence,Blackpoint,2026-12-10
+Global\pdbehhhxzp,mutex,Payload mutex,Blackpoint,2026-12-10
+NEMESIIS-RCE,marker,Execution check echo,Field Effect; Huntress,2026-12-10
+NEMESIIS-END,marker,Output delimiter,Field Effect,2026-12-10
+ENDNMSS,marker,Output delimiter,Field Effect,2026-12-10
+NEMESIIShosak00,marker,Machine key output delimiter (00 to 03),Blackpoint,2026-12-10
+__NEMESIIS_DONE__,marker,Completion marker (per Sophos),Field Effect,2026-12-10
+ARTEX-P5-,marker,Tooling marker,Field Effect,2026-12-10
+ARTEX-AVK-,marker,AV killer marker prefix,Blackpoint,2026-12-10
+X-Marker,http_response_header,In-process execution probe,Blackpoint; Field Effect,2026-12-10
+02c28d2dc4913434607a15947b93dc7c6185f7009f190bac8fc648e2d681fd41,sha256,Autohunt worm sihosts.exe (build 2026-12-13; VirusTotal 37/60; Hybrid Analysis 100/100),ESET; VirusTotal; Hybrid Analysis,2026-12-14
+dc7354f29d4c16dd1311f0fe6cca734d297c321b,sha1,Autohunt worm sihosts.exe,ESET,2026-12-14
+3915ffe2f8f9bf922b3c2932bc36567d3502eb3d4ea39c6227ebb178715e5647,sha256,Autohunt loader iis.exe (also dfsvc.exe; VirusTotal 44/66),ESET; VirusTotal,2026-12-14
+9f958b7bc46e3f8cbf64a56523d261524f4f1d6e,sha1,Autohunt loader iis.exe,ESET,2026-12-14
+31ded54b...98c7ac3,sha256_partial,Autohunt worm sihosts.exe build 2026-12-14 (full hash not public),L33t33L,2026-12-15
+ef155b80fccab94846ff75e437ddcb24,imphash,Autohunt worm build 2026-12-14,L33t33L,2026-12-15
+8fa13d189a892a5e28caa6f6fc735460,imphash,Autohunt worm build 2026-12-13,L33t33L,2026-12-15
+04b6bac1412ce6f967158ff7b7a82142,imphash,Autohunt loader (all four builds; compiled 2019-11-24 and reused),L33t33L,2026-12-15
+jiancai008.com,domain,Autohunt payload / C2 (i. ftp. site. subdomains),ESET; VirusTotal,2026-12-14
+zhzy999.net,domain,Autohunt payload / C2 (i. z. ftp2. d. subdomains),ESET; L33t33L,2026-12-14
+trustx.cc,domain,Autohunt payload host and infection reporting (x. subdomain),ESET,2026-12-14
+tustx.cc,domain,Alternate spelling of x.trustx.cc; shared hosting - lead only,L33t33L,2026-12-15
+i.jiancai008.com/sys/iis.exe,url_path,Autohunt loader download,ESET,2026-12-14
+i.zhzy999.net/sys/iis.exe,url_path,Autohunt loader download,ESET,2026-12-14
+x.trustx.cc/sys/iis.exe,url_path,Autohunt loader download,ESET,2026-12-14
+x.trustx.cc/iispost.php,url_path,Autohunt reports each infected server,ESET; VirusTotal,2026-12-14
+site.jiancai008.com/post.php,url_path,Loader host profile check-in (IP OS CPU memory user domain),VirusTotal,2026-12-15
+ftp.jiancai008.com/dllhost.exe,url_path,Loader second-stage download over FTP,VirusTotal,2026-12-15
+103.169.206.73,ip,Autohunt infrastructure (medium confidence),L33t33L,2026-12-15
+103.161.118.107,ip,Autohunt infrastructure (medium confidence),L33t33L,2026-12-15
+45.61.161.50,ip,Autohunt infrastructure (medium confidence),L33t33L,2026-12-15
+172.86.112.2,ip,Autohunt infrastructure (medium confidence),L33t33L,2026-12-15
+sihosts.exe,file_name,Autohunt worm (imitates sihost.exe),ESET,2026-12-14
+iis.exe,file_name,Autohunt loader (re-dropped as dll.exe dfsvc.exe dllhost.exe),ESET; L33t33L,2026-12-14
+sql.exe,file_name,Autohunt side module that brute-forces MSSQL sa (BatchToExe .NET),L33t33L,2026-12-15
+C:\Users\Public\MicrosoftEdgeUpdate\,file_path,Autohunt miner staging (MicrosoftEdgeUpdate.exe = XMRig),L33t33L,2026-12-15
+C:\Users\Public\Music\Windows\dllhost.exe,file_path,Autohunt loader copy,L33t33L,2026-12-15
+C:\Users\Public\Update\,file_path,Autohunt staging,L33t33L,2026-12-15
+C:\Windows\Fonts\iisadmin.exe,file_path,Autohunt payload copy,L33t33L,2026-12-15
+WinRing0x64.sys,file_name,MSR driver loaded by the Autohunt XMRig miner,L33t33L,2026-12-15
+WinDefUpd,scheduled_task,Autohunt persistence (SYSTEM),VirusTotal; L33t33L,2026-12-15
+WinDefUpdBoot,scheduled_task,Autohunt persistence at boot (SYSTEM),VirusTotal; L33t33L,2026-12-15
+MicrosoftEdgeUpdateTaskMachineCore,scheduled_task,Fake copy whose action runs from C:\Users\Public\ - alert on the action path,L33t33L,2026-12-15
+.NET Framework NGEN v3.5.30729.5420 HourlyUpdate,scheduled_task,Fake NGEN task (real ones use v4.0.30319),L33t33L,2026-12-15
+Global\AutoHuntSlot,mutex,Autohunt worm single-instance mutex,L33t33L,2026-12-15
+Global\MicrosoftEdgeUpdate_mutex,mutex,Autohunt miner mutex,L33t33L,2026-12-15
+autohunt/1.0,user_agent,Autohunt worm HTTP user agent,L33t33L,2026-12-15
+NemesIIS Autohunt,marker,Worm self-tag in its run log,ESET; L33t33L,2026-12-14
+www.ipdeny.com,domain,Legitimate country IP list service the worm uses to pick targets - context only; do not block on it alone,ESET,2026-12-14

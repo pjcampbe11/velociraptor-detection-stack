@@ -1,0 +1,35 @@
+title: Cisco ASA/FTD Management Access Opened on an Outside Interface
+id: 6fbdbed6-abbd-503c-b677-26e70f31f0ed
+status: experimental
+description: |
+    Detects http (ASDM), ssh or telnet management access granted on an interface named
+    outside, internet or untrust, or a boot / config-register change.
+references:
+    - https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV
+    - https://sec.cloudapps.cisco.com/security/center/resources/detection_guide_for_continued_attacks
+    - https://www.ncsc.gov.uk/static-assets/documents/malware-analysis-reports/RayInitiator-LINE-VIPER/ncsc-mar-rayinitiator-line-viper.pdf
+author: asaftd-vpn-detection contributors
+date: 2026-12-16
+tags:
+    - attack.persistence
+    - attack.t1133
+    - attack.t1542
+logsource:
+    product: cisco
+    service: asa
+    definition: |
+        Cisco ASA / FTD syslog. Map MessageId to the six-digit message ID (message_id,
+        DeviceEventClassID) and Message to the message text. FTD uses the same IDs with an
+        %FTD- prefix.
+detection:
+    selection_id:
+        MessageId:
+            - 111008
+            - 111010
+    selection_cmd:
+        Message|re: '(?i)((http|ssh|telnet) \S+ \S+ (outside|internet|untrust)|boot system|config-register)'
+    condition: all of selection_*
+falsepositives:
+    - Sites that manage the firewall over the internet on purpose (move that to a VPN or jump host)
+    - Upgrades change boot system lines
+level: high

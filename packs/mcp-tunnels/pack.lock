@@ -1,0 +1,9 @@
+{
+ "upstream_commit": "not a git checkout",
+ "files": {
+  "sigma/file_event_mcp_client_config.yml": "d22a9fb6c98e3b3100c91e6d0b70095ea915ab77633901939da1e13181ac457e",
+  "sigma/net_connection_tunnel_provider_domains.yml": "a7ddcae6dcbc4c1142c22ffa46593c98f9bcc48fd1e2c57d06dcc92b113ac17c",
+  "sigma/proc_creation_mcp_stdio_bridge.yml": "d857253f1a28fa095d3ab4d3511c9e2b60db073190142e9838b2a183f1b9775e",
+  "sigma/proc_creation_reverse_tunnel_publishing_local_service.yml": "9d905cd1cc80049b1089c86ea9fdd7500695c916730465519667360c8b66f476"
+ }
+}

@@ -1,0 +1,35 @@
+indicator,type,context,source,reported
+(none published),note,"CVE-2026-131524: Cisco published no IOCs. Exploitation known since November 2026; no attribution, victim count or tooling released. Hunt on behaviour (queries/)",Cisco cisco-sa-asaftd-vpn-rce-r4rHZ4QV; Rapid7; The Hacker News,2026-12-16
+CSCwu17860,cisco_bug,CVE-2026-131524 VPN web server heap overflow (RCE as root),Cisco,2026-12-16
+CSCww34305,cisco_bug,CVE-2026-131525 SSL VPN auth bypass (stale auth handle),Cisco,2026-12-16
+CSCwu42507,cisco_bug,CVE-2026-131526 / CVE-2026-131527 login challenge cancel / login hijack,Cisco,2026-12-16
+CSCwx84192,cisco_bug,CVE-2026-131529 pending session hijack,Cisco,2026-12-16
+CSCwx26625,cisco_bug,CVE-2026-76418 SSL VPN tunnel DoS (secondary authentication),Cisco,2026-10-28
+CSCwv96220,cisco_bug,CVE-2026-20349 Remote Access SSL VPN DoS,Cisco,2026-08-11
+46897,snort_sid,Listed on the CVE-2026-20349 advisory (also covered CVE-2025-20362),Cisco,2026-08-11
+59654,snort_sid,Listed on the CVE-2026-20349 advisory,Cisco,2026-08-11
+67121,snort_sid,September 2026 hardening release (ASA/FTD/FMC),Cisco,2026-09-16
+67122,snort_sid,September 2026 hardening release (ASA/FTD/FMC),Cisco,2026-09-16
+208.123.119.215,ip,FMC intrusion: Netcat reverse shell C2 (UAT-11823; reverse shell to port 3090),Cisco Talos,2026-09-09
+89.34.96.56,ip,FMC intrusion: Netcat reverse shell C2 and Cyclops Blink variant C2 (UAT-11823),Cisco Talos,2026-09-09
+91.214.78.118,ip,FMC intrusion: Netcat reverse shell C2 (UAT-11823),Cisco Talos,2026-09-09
+104.218.165.253,ip,Scanner for CVE-2026-20079 (UAT-11823),Cisco Talos,2026-09-09
+43.204.2.142,ip,FMC intrusion source IP (UAT-11988 / Qilin affiliate),Cisco Talos,2026-09-09
+b037f45e02a289325a1a5eb0d4db6a9fce9954fd0fdfd07162cb4eb2acbef77d,sha256,home.jsp JSP web shell in the FMC CSM Tomcat webroot (UAT-12197),Cisco Talos,2026-09-09
+db491181ece3f319de6567ab6f6daa90c6879911cd890155e6b7d8cc7a1a8c8e,sha256,cmd.jar command executor on FMC (UAT-12197),Cisco Talos,2026-09-09
+6f98add5d1a7729192b6ad8491d85c505c64836f7881742d6b93bd8e3d2fe461,sha256,Cyclops Blink variant ELF implant on FMC (UAT-11823),Cisco Talos,2026-09-09
+/var/tmp/license.tmp,path,Planted Makeself package executed as root through package_info.pl --lsm (UAT-11823 / UAT-11988),Cisco Talos; Cisco FMC advisories,2026-07-29
+/usr/local/sf/bin/package_info.pl /var/tmp/license.tmp --lsm,command,Root execution of the planted license.tmp,Cisco Talos,2026-09-09
+home.jsp,file,JSP web shell; Base64 parameter F6C1F0E7 carries a class name,Cisco Talos,2026-09-09
+F6C1F0E7,string,Web shell request parameter name (UAT-12197),Cisco Talos,2026-09-09
+cmd.jar,file,JAR command executor; ran OmniQuery.pl -db mdb to dump user auth data,Cisco Talos,2026-09-09
+socks5.py,file,Python SOCKS5 proxy on FMC (UAT-11988); tunnelled 389/636/88/445/135/5985,Cisco Talos,2026-09-09
+/etc/init.d/,path,Cyclops Blink variant persistence scripts,Cisco Talos,2026-09-09
+lina_cs,process,FIRESTARTER implant process on ASA/FTD (show kernel process | include lina_cs),Cisco cisco-sa-asaftd-persist-CISAED25-03; Cisco Talos,2026-04-23
+/usr/bin/lina_cs,path,FIRESTARTER implant copy,Cisco Talos,2026-04-23
+/opt/cisco/platform/logs/var/log/svc_samcore.log,path,FIRESTARTER artifact,Cisco Talos,2026-04-23
+CSP_MOUNT_LIST,file,FIRESTARTER boot persistence edits the mount list (CSP_MOUNTLIST.tmp is its temporary copy),Cisco Talos,2026-04-23
+firmware_update.log,file,On disk0: of ASA 5500-X after the ArcaneDoor ROMMON check found a modified bootloader,Cisco detection guide (ArcaneDoor),2025-09-26
+checkheaps run counter not increasing,behavior,ArcaneDoor actor disabled checkheaps; sample show checkheaps once a minute for five minutes,Cisco detection guide (ArcaneDoor),2025-09-26
+"302013, 302014, 609002, 710005",syslog_id,Syslog IDs the ArcaneDoor actor suppressed in memory (absent from running-config),Cisco detection guide (ArcaneDoor),2025-09-26
+more than one r-xp lina region or one exactly 0x1000 bytes,behavior,show memory region | include lina (Line Dancer-era guidance),Cisco Talos (ArcaneDoor),2024-04-24

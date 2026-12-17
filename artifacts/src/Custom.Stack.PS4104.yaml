@@ -1,0 +1,75 @@
+# Hand-written port of hunts/ps4104/ps4104_hunt.py + ps4104_triage.py into VQL,
+# so the same hunt runs fleet-wide instead of one host at a time.
+name: Custom.Stack.PS4104
+description: |
+  PowerShell script-block (Event 4104) hunt.
+
+  Large scripts are split across several 4104 events that share a
+  ScriptBlockId. They are stitched back together before matching, so a
+  pattern split across two parts is still found.
+
+  Two kinds of noise are dropped by default, both learned on a real host:
+    * CDXML auto-generated module code (NetTCPIP, Defender, SMB, DnsClient)
+      that PowerShell logs at Warning level on its own.
+    * Command parsers and agents that analyse commands without running them
+      (set SelfNoiseRegex for your own tooling).
+
+  Script block logging must be on (it is off by default). Coverage tells you
+  how far back the log goes, so an empty result can be read correctly.
+author: velociraptor-detection-stack contributors
+type: CLIENT
+
+parameters:
+  - name: LookbackDays
+    type: int
+    default: "30"
+  - name: PowerShellLog
+    default: C:/Windows/System32/winevt/Logs/Microsoft-Windows-PowerShell%4Operational.evtx
+  - name: SuspiciousRegex
+    description: Same patterns as hunts/ps4104/ps_patterns.txt.
+    default: (?i)(frombase64string|downloadstring|downloadfile|net\.webclient|reflection\.assembly\]::load|virtualalloc|amsiutils|amsiinitfailed|invoke-mimikatz|sekurlsa|invoke-shellcode|add-mppreference.*exclusion|set-mppreference.*disable|-w(indowstyle)? hidden|IEX\s*\(|invoke-expression)
+  - name: CdxmlRegex
+    default: (\$script:ClassName =|__cmdletization|Cmdletization\.MethodParameter)
+  - name: SelfNoiseRegex
+    description: |
+      Tools that run PowerShell to analyse commands rather than act on them. The default
+      covers Velociraptor itself and the Claude desktop app's command checker (it parses a
+      command's AST with Invoke-Expression/Import-Module names in it). Add your own.
+    default: (?is)(velociraptor|\$PSModuleAutoLoadingPreference = 'None'.{0,400}StreamReader|param\(\$found\)\s*if\s*\(\$found\.nameAtRunTime)
+  - name: IncludeWarningLevel
+    type: bool
+    description: Also return blocks PowerShell itself flagged (Level 3) even when no pattern matches.
+
+sources:
+  - name: Coverage
+    query: |
+      SELECT count() AS Events,
+             timestamp(epoch=min(item=System.TimeCreated.SystemTime)) AS Oldest,
+             timestamp(epoch=max(item=System.TimeCreated.SystemTime)) AS Newest
+      FROM parse_evtx(filename=PowerShellLog)
+      WHERE System.EventID.Value = 4104
+      GROUP BY 1
+
+  - name: Hits
+    query: |
+      LET Since <= now() - LookbackDays * 86400
+      LET Parts = SELECT System.TimeCreated.SystemTime AS T, System.Level AS Level,
+                         System.Execution.ProcessID AS Pid,
+                         EventData.ScriptBlockId AS Id, EventData.MessageNumber AS N,
+                         EventData.ScriptBlockText AS Text, EventData.Path AS Path
+        FROM parse_evtx(filename=PowerShellLog)
+        WHERE System.EventID.Value = 4104 AND System.TimeCreated.SystemTime > Since
+      -- Stitch parts in order. VQL sorts on one column, so build one key:
+      -- block id + zero-padded part number, sort on it, then group by block id.
+      LET Keyed = SELECT *, format(format="%s-%06d", args=[Id, int(int=N)]) AS SortKey FROM Parts
+      LET Sorted = SELECT * FROM Keyed ORDER BY SortKey
+      LET Blocks = SELECT Id, timestamp(epoch=min(item=T)) AS Time, max(item=Level) AS Level,
+                          Pid, Path, join(array=enumerate(items=Text), sep="") AS Script
+        FROM Sorted
+        GROUP BY Id
+      SELECT Time, Level, Pid, Path, Id AS ScriptBlockId, len(list=Script) AS Length,
+             regex_replace(source=Script[:300], re="\\s+", replace=" ") AS Snippet
+      FROM Blocks
+      WHERE (Script =~ SuspiciousRegex OR (IncludeWarningLevel AND Level = 3))
+        AND NOT Script =~ CdxmlRegex
+        AND NOT Script =~ SelfNoiseRegex

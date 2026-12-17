@@ -1,0 +1,36 @@
+title: Cisco ASA/FTD Logging, Checkheaps or Core Dump Configuration Changed
+id: 353e87f8-43bc-58fc-beb5-badd7739798c
+status: experimental
+description: |
+    Detects commands (111008 / 111010) that disable logging or individual syslog messages,
+    change syslog levels, or touch checkheaps or core dumps. The ArcaneDoor actor
+    suppressed specific syslog IDs and disabled checkheaps on compromised ASAs; LINE VIPER
+    rebooted the device when a core dump was attempted (NCSC, Cisco).
+references:
+    - https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV
+    - https://sec.cloudapps.cisco.com/security/center/resources/detection_guide_for_continued_attacks
+    - https://www.ncsc.gov.uk/static-assets/documents/malware-analysis-reports/RayInitiator-LINE-VIPER/ncsc-mar-rayinitiator-line-viper.pdf
+author: asaftd-vpn-detection contributors
+date: 2026-12-16
+tags:
+    - attack.defense-impairment
+    - attack.t1685
+    - attack.t1070
+logsource:
+    product: cisco
+    service: asa
+    definition: |
+        Cisco ASA / FTD syslog. Map MessageId to the six-digit message ID (message_id,
+        DeviceEventClassID) and Message to the message text. FTD uses the same IDs with an
+        %FTD- prefix.
+detection:
+    selection_id:
+        MessageId:
+            - 111008
+            - 111010
+    selection_cmd:
+        Message|re: '(?i)(no logging|logging message \d+ level|logging (trap|buffered|host) |checkheaps|coredump)'
+    condition: all of selection_*
+falsepositives:
+    - Planned logging changes by administrators (check the change record and the source IP)
+level: high

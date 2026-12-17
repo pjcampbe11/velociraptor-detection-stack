@@ -1,0 +1,31 @@
+title: NemesIIS Persistence - WinUpdate Run Key
+id: 91735c35-290b-454d-8f66-324cdf375c2d
+status: experimental
+description: |
+    Detects a Run key value named WinUpdate<3-6 chars> (seen as WinUpdateE7RH) or a Run value
+    pointing at payload paths reported in NemesIIS follow-on activity.
+references:
+    - https://blackpointcyber.com/blog/nemesiis-exploitation-attempts-and-asp-net-machine-key-target/
+author: nemesiis-detection contributors
+date: 2026-12-11
+tags:
+    - attack.persistence
+    - attack.t1547.001
+    - cve.2026-142748
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection_key:
+        TargetObject|contains: '\CurrentVersion\Run\'
+    selection_name:
+        TargetObject|re: '(?i)\\WinUpdate[A-Z0-9]{3,6}$'
+    selection_path:
+        Details|contains:
+            - '\ProgramData\winsvc.exe'
+            - '\EdgeUpdate\winsvc.exe'
+            - '\Windows\Temp\'
+    condition: selection_key and (selection_name or selection_path)
+falsepositives:
+    - Software installers that run from Windows\Temp on first boot
+level: high

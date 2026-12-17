@@ -1,0 +1,22 @@
+# title: EDR-killer check, then always-on monitoring for the group
+# which kernel drivers are really loaded - any known-abusable ones?
+$ python scripts/stack.py --api api.config.yaml hunt --artifacts Custom.Stack.BYOVD --labels canary
+  hunt     H.DCHQC1UJ92SNK  state=RUNNING  scope=label canary
+  sources  3 across 1 artifact(s)
+  expires  4h   description: BYOVD-canary
+Follow it in the GUI under Hunt Manager, or: stack.py results <HuntId>
+@pause 1
+$ python scripts/stack.py --api api.config.yaml results <HuntId>
+  results written to results\H.DCHQC1UJ92SNK  (contents not shown: scan results stay on the hunt box)
+@pause 1
+# keep watching the group while you contain
+$ python scripts/stack.py --api api.config.yaml monitor --label canary
+  added   Windows.Events.ProcessCreation                label=canary
+  added   Windows.Events.ServiceCreation                label=canary
+event table for 'canary' updated; clients pick it up on their next check-in
+@pause 1
+$ python scripts/stack.py --api api.config.yaml monitor --label canary --remove
+  removed Windows.Events.ProcessCreation                label=canary
+  removed Windows.Events.ServiceCreation                label=canary
+event table for 'canary' updated; clients pick it up on their next check-in
+@pause 1

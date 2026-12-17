@@ -1,0 +1,36 @@
+title: Network Traffic With Talos Cisco FMC Intrusion IPs
+id: 6f362c87-0e45-545b-8c34-a5e8dc7cdaa5
+status: experimental
+description: |
+    Detects traffic to or from the IP addresses Talos published for the FMC intrusions of
+    August-September 2026 (reverse shell / Cyclops Blink variant C2, an exploit scanner, an
+    intrusion source). IOCs age; keep iocs/iocs.csv current.
+references:
+    - https://blog.talosintelligence.com/fmc-ongoing-exploitation
+    - https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-hardening-asaftdfmc-uvpPROhN
+author: asaftd-vpn-detection contributors
+date: 2026-12-16
+tags:
+    - attack.command-and-control
+    - attack.t1071
+logsource:
+    category: firewall
+detection:
+    selection_dst:
+        dst_ip:
+            - '208.123.119.215'
+            - '89.34.96.56'
+            - '91.214.78.118'
+            - '104.218.165.253'
+            - '43.204.2.142'
+    selection_src:
+        src_ip:
+            - '208.123.119.215'
+            - '89.34.96.56'
+            - '91.214.78.118'
+            - '104.218.165.253'
+            - '43.204.2.142'
+    condition: 1 of selection_*
+falsepositives:
+    - Reassigned addresses
+level: high

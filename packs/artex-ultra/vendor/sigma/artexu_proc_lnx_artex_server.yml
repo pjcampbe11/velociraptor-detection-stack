@@ -1,0 +1,28 @@
+title: ARTEX Server Binary or Release Installer Execution
+id: 6f728e41-b218-4608-8cfe-312e8d565eda
+status: experimental
+description: Detects the ARTEX server binary started with its console and recording-proxy flags, or the ARTEX Ultra release installer artex-release. Playbook U23.
+author: artex-ultra-detection
+date: 2026-12-14
+references:
+    - https://github.com/markmini1234/ARTEX-Ultra
+logsource:
+    product: linux
+    category: process_creation
+detection:
+    selection_bin:
+        Image|endswith:
+            - '/artex'
+            - '/artex-release'
+    selection_flags:
+        CommandLine|contains|all:
+            - '-addr'
+            - '-proxy'
+            - '8788'
+    condition: 1 of selection_*
+falsepositives:
+    - Sanctioned ARTEX lab hosts
+level: high
+tags:
+    - attack.resource-development
+    - attack.t1588.002

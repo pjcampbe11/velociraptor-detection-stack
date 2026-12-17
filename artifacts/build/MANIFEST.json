@@ -1,0 +1,106 @@
+{
+ "built_utc": "2026-12-17T09:08:47+00:00",
+ "packs": {
+  "aof": {
+   "visibility": "public",
+   "built": true,
+   "inputs": {
+    "Custom.AOF.Hunt.yaml": "5486d980773acf32192527d5a0f2e03a968f3d3cb669b583b03bc3e8ae07ae46",
+    "aof.rules": "800fe920d26cddae0d625ce7106e07e819839bcbe1f0e060672f448a4f32d8db",
+    "aof_harness.yar": "447d51bf954dcf056e312d42d60ba1ffbb70bfd93d1e33be9770049ba3ad0f65",
+    "indicators.csv": "e2f54a35b0eb08ea2442bfaa0f51b4e8333d528a01a045c48bc1c901fc5ebff5",
+    "sigma/aws_cloudtrail_aof_anon_bucket_recon.yml": "31da8ceef740f49041fa973487f0f9e758e0259fcab50ee21c78441f61bfbe3f",
+    "sigma/aws_cloudtrail_aof_bedrock_calls.yml": "b1bdf47a84dfa93457227f5e1121fbb3a3bc676500bae0cab898ef4f634dfd9f",
+    "sigma/dns_aof_rebinding_wildcard_oob.yml": "bb0d2fe9919884e2d485116d72ba64a1476a736d3399cf3cf70dbb760f24730c",
+    "sigma/net_connection_win_aof_metadata_unexpected_process.yml": "4165cf96dc6bceeecd7fcf8b35c3c1ce09e449bd42092ec429034de240d007bb",
+    "sigma/proc_creation_lnx_aof_harness_tooling.yml": "51ae59c007de196959119712615d2a0f1e8d26a8e88996793f403333d83b12c8",
+    "sigma/proc_creation_lnx_aof_python_http_listener.yml": "886848b935a8dfb8171993d687edcd652f9c4f37a43d8e247bdbb29e9d760431",
+    "sigma/proc_creation_win_aof_harness_tooling.yml": "728ade2fa473f7330f03e356b15024b7eb978b162961fea25e4c85309d353639",
+    "sigma/web_aof_dangerous_scheme_internal_target.yml": "1547ba5427dd5e94858eef4003fc42400a9e3fff03a6721e57d31acd33dc0418",
+    "sigma/web_aof_ssrf_cloud_metadata.yml": "9cc464f26b1d098582f4476b130de0f7f646071eec2b35cce67b9b882de951f2"
+   }
+  },
+  "artex-ultra": {
+   "visibility": "public",
+   "built": true,
+   "inputs": {
+    "Custom.ARTEXUltra.Triage.yaml": "a85f38208098fc8dd7d86a12d727ac2d9554f03b7b9fb50d9aa3ae29933c5cfc",
+    "artex_ultra.rules": "152ab37b4fc0aadc5b9946e5b122f8370ab8400c5ef6d018d67f65286c74a3dd",
+    "artex_ultra_indicators.csv": "c243164fb1892cdc1a70d3c40e4e0e8d6a59f872e2a8a4fbd13edea705172f98",
+    "sigma/artexu_file_lnx_artex_ultra_keys.yml": "5136e524d71d533c87505e93add944cd70561ab30f811722c6788996d68300d0",
+    "sigma/artexu_proc_imds_token_request.yml": "2858d8a69ea614da94354c6789befc48516eff795a583c79635092660b90d85a",
+    "sigma/artexu_proc_lnx_artex_server.yml": "e93522762438dd2668eba916ac786fbf4f95ee2743842e74786d8746374dce2d",
+    "sigma/artexu_proc_lnx_artex_ultra_sandbox_bwrap.yml": "0494d8a5dc65dd85ed2240be959c46f4f24dea42ecd0d089999fa12ab86718d4",
+    "sigma/artexu_proc_lnx_web_server_spawns_shell.yml": "55eb53bdfde52c036e13dce179decff1ce72dac43b19df2a13d7a71bd9e73198",
+    "sigma/artexu_proxy_ultra_selfupdate_or_intel_egress.yml": "5e4b0214e32938ec97bce8ff9e977f6ca8b0886b15b3ddc53dbd9f9c6be8ad4a",
+    "sigma/artexu_web_artex_recon_user_agents.yml": "997d51370eab93ecbf408e10d8db3adb9aa315b3c822933387f2bc9bd49380b1",
+    "sigma/artexu_web_imds_ssrf_attempt.yml": "fafc1c2f8a876c5799273b8d8c52afc8af8d569ce5f3c26dc7800637843b7a1b",
+    "sigma/artexu_web_ultra_intel_fetch_user_agent.yml": "98fd41991bad63d2e5727199fd55f0f044eabdf619a796d52b139a82f5ee1efa",
+    "sigma/artexu_web_ultra_lure_paths.yml": "2bb551b984ec001dfd4837951d52b0933cc462e8862d9790dd4fb4708cf038d5"
+   }
+  },
+  "asaftd": {
+   "visibility": "public",
+   "built": true,
+   "inputs": {
+    "iocs.csv": "bcc91dd4ec01e951604f580b5f31b9d21a1d456a8004e09f82436dd051f522de",
+    "sigma/file_event_lnx_fmc_intrusion_artifacts.yml": "1f10bf35f8e89015172c4d5546a1cd5ce405af72e8dd2b2099d4ec7aece2e2b9",
+    "sigma/net_cisco_asa_account_or_aaa_change.yml": "2f1934a8f94f49e871a8d3ae5d57fa3b085770c8dc3ee4280eea0aa809a8a5f1",
+    "sigma/net_cisco_asa_capture_or_copy_off_box.yml": "cd1ca6446cd6a1688026c2124d3eb916617fa7722df3151ca8d038c6993eeacc",
+    "sigma/net_cisco_asa_internal_fault.yml": "deb1b606cdcc2e260419b881fec5d37c57d3c822774655df6769ba7a2016936a",
+    "sigma/net_cisco_asa_logging_or_integrity_tamper.yml": "df04a8914d011aaef5e3e00c5201dd55a83ea07827a5beccc0a8c0815e01bbc3",
+    "sigma/net_cisco_asa_mgmt_opened_on_outside.yml": "d5024c5abb22879b5313a7094630aa1635daaa4cf20fe1b282d57ee0c3a11324",
+    "sigma/net_cisco_asa_startup_after_reload.yml": "810e1d0e401b4ea439ab358610a38c669297b142a944df5ed9df9f5d5e693b38",
+    "sigma/net_connection_fmc_talos_iocs.yml": "80d900ab6e94152b0cbccbedba59586771038aed5fdb4a1e3054759f79189349",
+    "sigma/proc_creation_lnx_fmc_cmd_jar_user_db_query.yml": "858f75f793af468546670f69fc950a145d030f9754c1c1d03b508d7d9e470a4d",
+    "sigma/proc_creation_lnx_fmc_license_tmp_package_info.yml": "06802daa9d601fc0f8723088618f1d518076942348991ca69cad24514a5859c7",
+    "sigma/proc_creation_lnx_fmc_reverse_shell_mkfifo.yml": "810e6edb0edfc1c3ce71b91271526c0d885a9f1214ae4dabd0ae337a7cf6df39",
+    "sigma/proc_creation_lnx_fmc_socks_proxy_tunnel.yml": "73eaefa73ac94ae8ba9fb71972230c9b23dfc70b7ca009ef831cb8d3ff850132"
+   }
+  },
+  "mcp-tunnels": {
+   "visibility": "public",
+   "built": true,
+   "inputs": {
+    "sigma/file_event_mcp_client_config.yml": "d22a9fb6c98e3b3100c91e6d0b70095ea915ab77633901939da1e13181ac457e",
+    "sigma/net_connection_tunnel_provider_domains.yml": "a7ddcae6dcbc4c1142c22ffa46593c98f9bcc48fd1e2c57d06dcc92b113ac17c",
+    "sigma/proc_creation_mcp_stdio_bridge.yml": "d857253f1a28fa095d3ab4d3511c9e2b60db073190142e9838b2a183f1b9775e",
+    "sigma/proc_creation_reverse_tunnel_publishing_local_service.yml": "9d905cd1cc80049b1089c86ea9fdd7500695c916730465519667360c8b66f476"
+   }
+  },
+  "nemesiis": {
+   "visibility": "public",
+   "built": true,
+   "inputs": {
+    "iocs.csv": "03552c3355806d970f48e0498799b1910bd85dd541fb603e68c172b12f2da466",
+    "sigma/dns_query_win_nemesiis_autohunt_c2.yml": "b982f6ec940979ab54d26ea9ca35d1b173f82b9f2aa7d1c864d31678ab7b50a9",
+    "sigma/file_event_win_nemesiis_artifacts.yml": "508bb2baac07cac07a9388367f3041bd5a442991199fb2ec285ba9731edf33f4",
+    "sigma/file_event_win_nemesiis_autohunt_artifacts.yml": "c976c8215fa3da333e935c88f891398712b4d805ab7baf7945a05f29834e7805",
+    "sigma/proc_creation_win_iis_w3wp_suspicious_child.yml": "618f3af017f4794c63d9f7c75f99d2ad76378e33365c6cf204127548b3d565bf",
+    "sigma/proc_creation_win_iis_w3wp_vbc_compile.yml": "76278528f69886497dc3e7e0524d5947030499d66b1c32e33aba9abc31876be6",
+    "sigma/proc_creation_win_nemesiis_autohunt_worm.yml": "28701f976e8c98732f21fe270a5523d14924e198f657a0dd0db61f1650d5e47c",
+    "sigma/proc_creation_win_nemesiis_edge_lookalike_task.yml": "9c18d0ab59b4add0f9e9f6af1b67373eec8d93a5658b00dbd2d4d4810b524bee",
+    "sigma/proc_creation_win_nemesiis_secret_theft_and_staging.yml": "ae8e586ec24a0f5641ae107c12744c93a5d3ffc198e524256b85fada98b47146",
+    "sigma/registry_set_win_nemesiis_runkey.yml": "ed495c62921090b3a5c4a5d087aa96e128dcce5d2df1ae7b1c57068cd7492d27",
+    "sigma/web_nemesiis_autohunt_useragent.yml": "5a120a4471392398bcf0c1ec0725bc92df5f6069dfd4dee1cdf61fe22bca6b1c",
+    "sigma/web_nemesiis_exploit_request.yml": "b5882fa6cfefefa224753771109fc188e5ddba709d7d92c356171a126c64090d",
+    "sigma/web_nemesiis_output_file_fetch.yml": "178697421f5075fbee6fdf013f048b5063533688f4ee321fda140c1b46fb254b",
+    "sigma/web_nemesiis_scan_probe.yml": "55a77849d6abd5627a5ad831ee59987f24b66ba080a89398b3f9867fb2da7c48",
+    "sigma/win_security_nemesiis_winsxs_carrier_read.yml": "0a6a3a10b3afb4f5228625d2c7c25d3658be2cc6d27c52afbff35c737f8a6f07"
+   }
+  }
+ },
+ "outputs": {
+  "Custom.AOF.Hunt.yaml": "5486d980773acf32192527d5a0f2e03a968f3d3cb669b583b03bc3e8ae07ae46",
+  "Custom.ARTEXUltra.Triage.yaml": "a85f38208098fc8dd7d86a12d727ac2d9554f03b7b9fb50d9aa3ae29933c5cfc",
+  "Custom.Stack.BYOVD.yaml": "12d05b8e21737cb364712224fe2e088c8f7481783d7aae53717c669201df124c",
+  "Custom.Stack.IOCSweep.yaml": "91ee75380153c518dc81182aae71d8380816c9f8b08c2d47b5c2b026c8e12398",
+  "Custom.Stack.LanDiscovery.yaml": "b6a331ce81dfec65a4bd0909eec524a1078338e8695c0a12e9f58ba7c33fe32a",
+  "Custom.Stack.MCPTunnel.yaml": "54229ea0119cf1dc51654e08b0f469f57437e3cca4997d58cf8da7e3a82d4511",
+  "Custom.Stack.PS4104.yaml": "df9156cd8f4b1bc8a35a0e15c277f40fabed8313ae2e9f596d6f2fb12fe8aa9b",
+  "Custom.Stack.Sigma.yaml": "d056442a40582a521c8abb684c4e0d88a39bd7c68b8256d244f0c115705dd1f5",
+  "Custom.Stack.WindowsPersistence.yaml": "9a21f1a4d9675916f6db6f79938fd989da12108cbfaa5e4389ec4c7017db46d7",
+  "Custom.Stack.Yara.yaml": "b332b47658db1d64562074c0afd271906b85a5bd9301e439c6d65b3219b2133e"
+ },
+ "suricata_last_sid": 9950220
+}

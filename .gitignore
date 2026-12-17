@@ -1,0 +1,32 @@
+# Secrets: the API identity is an admin certificate + key for your Velociraptor server.
+api.config.yaml
+*.config.yaml
+!**/override.template.yaml
+
+# Private / TLP pack outputs - built locally, never committed (see docs/repo-contract.md)
+artifacts/build-private/
+suricata/rules-private/
+vt-private/
+
+# Hunt results can hold hostnames, users, file paths from your estate
+results/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# host-specific redactions for build_media.py capture
+media-redact.local
+
+# scan / hunt output never enters the repo (it describes real hosts)
+results/
+*.jsonl
+uncovered*.txt
+collections/
+e2e_logs*/
+*.collection.zip
+# local-only test data and redactions
+tests/leak-markers.local

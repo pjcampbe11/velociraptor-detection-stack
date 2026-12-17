@@ -1,0 +1,19 @@
+id: nemesiis
+title: NemesIIS (CVE-2026-142748) IIS / ASP.NET RCE and the Autohunt worm
+upstream: https://github.com/pjcampbe11/nemesiis-detection
+visibility: public
+iocs: [iocs.csv]
+sigma: ["sigma/*.yml"]
+ioc_overrides:
+  # The real Edge updater task has this exact name. Only the fake copy that
+  # runs from C:\Users\Public counts.
+  - value: MicrosoftEdgeUpdateTaskMachineCore
+    require_action: '(?i)\\Users\\Public\\'
+  # Real NGEN tasks use v4.0.30319; this v3.5 name is the fake one, keep as-is.
+
+# Where scripts/sync_packs.py copies from (upstream path -> vendor path).
+sync:
+  repo_dir: nemesiis-detection
+  files:
+    iocs/iocs.csv: iocs.csv
+    rules/sigma/*.yml: sigma/

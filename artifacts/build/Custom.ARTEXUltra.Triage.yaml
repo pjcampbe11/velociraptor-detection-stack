@@ -1,0 +1,103 @@
+# Velociraptor artifact: read-only ARTEX / ARTEX Ultra triage for Windows and Linux.
+#
+# VERIFY before use: this artifact was written from Velociraptor's public VQL
+# reference and checked for YAML structure only; the Velociraptor binary could
+# not be downloaded in the build environment. Run
+#     velociraptor artifacts verify Custom.ARTEXUltra.Triage.yaml
+# on your server, then collect it from one test client before a hunt.
+#
+# Every source is read-only: glob/stat on files, netstat, pslist, parse_evtx
+# and line parsing of IIS logs. Nothing is written to the endpoint.
+name: Custom.ARTEXUltra.Triage
+description: |
+  Hunts for ARTEX Ultra on a host (key files, process tree, listeners) and for
+  ARTEX activity against it (IIS user agents, lure paths, IMDS SSRF, w3wp child
+  processes in Sysmon, RC4 Kerberos tickets). Output columns match the
+  tools/edr_pivot timeline schema where possible.
+  See the ARTEX Ultra playbook, sections 4 and 12.4.
+author: artex-ultra-detection
+type: CLIENT
+
+parameters:
+  - name: SearchRoots
+    description: Roots to search for Ultra data/ directories (glob syntax).
+    default: |
+      /opt/**
+      /srv/**
+      /home/**
+      /root/**
+      /var/lib/docker/volumes/**
+      C:\**
+  - name: UltraFileRegex
+    type: regex
+    default: '(?i)(/|\\)(data(/|\\)secrets(/|\\)secret\.key|release-signing(\.next)?\.key|mitmproxy-ca-cert\.pem)$'
+  - name: UserAgentRegex
+    type: regex
+    default: '(?i)(artex-enrich/|norma/|spa-api-recon|ARTEX-Ultra/|artex-selfupdate)'
+  - name: LureRegex
+    type: regex
+    default: '(?i)(/\.git/(config|HEAD|index)|/\.svn/entries|/\.env$|/id_rsa$|/id_ed25519$|/credentials(\.json)?$|/secrets?\.(ya?ml|json)$|/(backups?|site|www|web|source|src|database|db)[^/]*\.(zip|tar|tgz|gz|bak|sql|dump|pkl|pickle)$)'
+  - name: ImdsRegex
+    type: regex
+    default: '(?i)(169\.254\.169\.254|/metadata/identity)'
+  - name: IISLogGlob
+    default: C:\inetpub\logs\LogFiles\**\*.log
+
+sources:
+  - name: UltraFiles
+    description: Key files only ARTEX Ultra writes, plus the recording-proxy CA.
+    query: |
+      SELECT OSPath, Size, Mtime, Btime
+      FROM glob(globs=split(string=SearchRoots, sep='\n'))
+      WHERE OSPath =~ UltraFileRegex
+
+  - name: UltraProcesses
+    description: artex, artex-release, and bwrap sandbox children.
+    query: |
+      SELECT Pid, Ppid, Name, CommandLine, Exe, CreateTime, Username
+      FROM pslist()
+      WHERE Name =~ '^(artex|artex-release)(\.exe)?$'
+         OR (CommandLine =~ '-addr' AND CommandLine =~ '8787' AND CommandLine =~ '-proxy')
+         OR (Name = 'bwrap' AND CommandLine =~ '--unshare-all' AND CommandLine =~ '--clearenv')
+
+  - name: UltraListeners
+    description: Listeners on the console (8787) and recording proxy (8788) ports.
+    query: |
+      SELECT Pid, Family, Type, Status, Laddr.IP AS LocalIP, Laddr.Port AS LocalPort
+      FROM netstat()
+      WHERE Status = 'LISTEN' AND Laddr.Port IN (8787, 8788)
+
+  - name: IISHits
+    description: IIS W3C lines with ARTEX user agents, Ultra lure paths, or IMDS in the query string.
+    precondition: SELECT OS FROM info() WHERE OS = 'windows'
+    query: |
+      LET files = SELECT OSPath FROM glob(globs=IISLogGlob)
+      SELECT * FROM foreach(row=files, query={
+        SELECT OSPath, Line
+        FROM parse_lines(filename=OSPath)
+        WHERE NOT Line =~ '^#'
+          AND (Line =~ UserAgentRegex OR Line =~ ImdsRegex OR Line =~ '/\.git/|/\.env|id_rsa|backup')
+      })
+
+  - name: SysmonW3wpChildren
+    description: Sysmon event 1 where IIS (w3wp.exe) spawned a process, or any command line naming IMDS.
+    precondition: SELECT OS FROM info() WHERE OS = 'windows'
+    query: |
+      SELECT System.TimeCreated.SystemTime AS Time,
+             EventData.ParentImage AS Parent, EventData.Image AS Image,
+             EventData.CommandLine AS CommandLine, EventData.User AS User
+      FROM parse_evtx(filename='C:/Windows/System32/winevt/Logs/Microsoft-Windows-Sysmon%4Operational.evtx')
+      WHERE System.EventID.Value = 1
+        AND (EventData.ParentImage =~ '(?i)\\w3wp\.exe$' OR EventData.CommandLine =~ ImdsRegex)
+
+  - name: RC4ServiceTickets
+    description: Security 4769 with RC4 (0x17) tickets for non-machine services (Kerberoasting lead; domain controllers).
+    precondition: SELECT OS FROM info() WHERE OS = 'windows'
+    query: |
+      SELECT System.TimeCreated.SystemTime AS Time, EventData.TargetUserName AS User,
+             EventData.ServiceName AS Service, EventData.IpAddress AS SrcIP
+      FROM parse_evtx(filename='C:/Windows/System32/winevt/Logs/Security.evtx')
+      WHERE System.EventID.Value = 4769
+        AND EventData.TicketEncryptionType = '0x17'
+        AND NOT EventData.ServiceName =~ '\$$'
+        AND EventData.ServiceName != 'krbtgt'

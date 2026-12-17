@@ -1,0 +1,25 @@
+title: ARTEX Enrichment, WebFetch or api-recon User Agent
+id: 899891c6-b487-4391-87a5-1a68a4ea63d7
+status: experimental
+description: Detects user agents hardcoded in ARTEX and ARTEX Ultra - the enrichment prober (artex-enrich), the norma SDK WebFetch tool (norma/), and the api-recon harvester scripts (spa-api-recon). Playbook U01-U03.
+author: artex-ultra-detection
+date: 2026-12-14
+references:
+    - https://github.com/markmini1234/ARTEX-Ultra
+logsource:
+    category: webserver
+detection:
+    selection_prefix:
+        cs-user-agent|startswith:
+            - 'artex-enrich/'
+            - 'norma/'
+    selection_recon:
+        cs-user-agent|contains: '(spa-api-recon'
+    condition: 1 of selection_*
+falsepositives:
+    - Sanctioned testing with ARTEX forks
+level: high
+tags:
+    - attack.reconnaissance
+    - attack.t1595.002
+    - attack.t1594

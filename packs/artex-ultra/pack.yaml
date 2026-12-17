@@ -1,0 +1,17 @@
+id: artex-ultra
+title: ARTEX / ARTEX Ultra agentic pentest framework
+upstream: https://github.com/pjcampbe11/artex-ultra-detection
+visibility: public
+iocs: [artex_ultra_indicators.csv]
+sigma: ["sigma/*.yml"]
+suricata: [artex_ultra.rules]
+artifacts: [Custom.ARTEXUltra.Triage.yaml]
+
+# Where scripts/sync_packs.py copies from (upstream path -> vendor path).
+sync:
+  repo_dir: artex-ultra-detection
+  files:
+    iocs/artex_ultra_indicators.csv: artex_ultra_indicators.csv
+    rules/sigma/*.yml: sigma/
+    rules/suricata/artex_ultra.rules: artex_ultra.rules
+    scripts/velociraptor/Custom.ARTEXUltra.Triage.yaml: Custom.ARTEXUltra.Triage.yaml

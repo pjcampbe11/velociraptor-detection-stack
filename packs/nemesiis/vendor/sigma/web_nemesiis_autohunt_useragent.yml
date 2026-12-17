@@ -1,0 +1,26 @@
+title: NemesIIS Autohunt Worm User Agent in IIS Logs
+id: 4e8b2f71-6a93-4c0d-b5e1-7d2a9c3f8e60
+status: experimental
+description: |
+    Detects requests from the NemesIIS Autohunt worm, which identifies itself with the user
+    agent autohunt/1.0. A hit means an infected server elsewhere is scanning or exploiting
+    this one. Follow with the stage classifier to see whether the attempt landed.
+references:
+    - https://x.com/ESETresearch/status/2132531261348487376
+author: nemesiis-detection contributors
+date: 2026-12-15
+tags:
+    - attack.reconnaissance
+    - attack.t1595.002
+    - attack.initial-access
+    - attack.t1190
+    - cve.2026-142748
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-user-agent|contains: 'autohunt'
+    condition: selection
+falsepositives:
+    - Unlikely
+level: high

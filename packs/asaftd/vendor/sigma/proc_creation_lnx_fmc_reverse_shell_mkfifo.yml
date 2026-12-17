@@ -1,0 +1,32 @@
+title: Named-Pipe Netcat Reverse Shell on a Linux Appliance
+id: 6fca4c42-0094-57e9-8d5e-92236b0cca14
+status: experimental
+description: |
+    Detects the mkfifo / sh / nc reverse shell Talos recovered from compromised FMCs
+    (UAT-11823). The same one-liner shows up on many Linux intrusions.
+references:
+    - https://blog.talosintelligence.com/fmc-ongoing-exploitation
+    - https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-hardening-asaftdfmc-uvpPROhN
+author: asaftd-vpn-detection contributors
+date: 2026-12-16
+tags:
+    - attack.execution
+    - attack.t1059.004
+    - attack.command-and-control
+    - attack.t1095
+logsource:
+    product: linux
+    category: process_creation
+    definition: |
+        Secure Firewall Management Center (FMC) process or audit logging forwarded as
+        syslog. FMC runs a hardened Linux; it doesn't take a third-party EDR.
+detection:
+    selection:
+        CommandLine|contains|all:
+            - 'mkfifo'
+            - '/bin/sh'
+            - 'nc '
+    condition: selection
+falsepositives:
+    - Administrators testing connectivity with the same one-liner (rare on appliances)
+level: high

@@ -1,0 +1,33 @@
+title: IIS Worker Reads WinSxS aspnet_webadmin default.aspx - NemesIIS
+id: 1e9cb19f-e1f8-4560-a006-15ae02c06412
+status: experimental
+description: |
+    Detects w3wp.exe reading a default.aspx under the WinSxS aspnet_webadmin folder. That
+    page is the NemesIIS carrier: it has no Language directive, so ASP.NET compiles it as
+    VB.NET. Normal IIS traffic never touches WinSxS. Requires Object Access auditing and a
+    ReadData SACL on those files. Matches %%4416 (ReadData) instead of an exact AccessMask.
+references:
+    - https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet
+author: nemesiis-detection contributors
+date: 2026-12-11
+tags:
+    - attack.initial-access
+    - attack.t1190
+    - cve.2026-142748
+logsource:
+    product: windows
+    service: security
+    definition: 'Requires Audit File System and a SACL for ReadData on C:\Windows\WinSxS\*aspnet_webadmin*\default.aspx'
+detection:
+    selection:
+        EventID: 4663
+        ProcessName|endswith: '\w3wp.exe'
+        ObjectName|contains|all:
+            - '\WinSxS\'
+            - 'aspnet_webadmin'
+        ObjectName|endswith: '\default.aspx'
+        AccessList|contains: '%%4416'
+    condition: selection
+falsepositives:
+    - None known
+level: critical

@@ -1,0 +1,35 @@
+title: Cisco ASA/FTD Local Account, Enable Password or AAA Change
+id: 1e881f21-c7b3-5b9f-8ced-316c42b1023f
+status: experimental
+description: |
+    Detects local user creation or privilege changes, enable password changes and AAA
+    authentication / authorization changes from the CLI. LINE VIPER could bypass AAA for
+    actor devices; a new local privilege-15 account is a simpler way to keep access.
+references:
+    - https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV
+    - https://sec.cloudapps.cisco.com/security/center/resources/detection_guide_for_continued_attacks
+    - https://www.ncsc.gov.uk/static-assets/documents/malware-analysis-reports/RayInitiator-LINE-VIPER/ncsc-mar-rayinitiator-line-viper.pdf
+author: asaftd-vpn-detection contributors
+date: 2026-12-16
+tags:
+    - attack.persistence
+    - attack.t1098
+    - attack.t1556.004
+logsource:
+    product: cisco
+    service: asa
+    definition: |
+        Cisco ASA / FTD syslog. Map MessageId to the six-digit message ID (message_id,
+        DeviceEventClassID) and Message to the message text. FTD uses the same IDs with an
+        %FTD- prefix.
+detection:
+    selection_id:
+        MessageId:
+            - 111008
+            - 111010
+    selection_cmd:
+        Message|re: '(?i)(username \S+ (password|privilege)|enable password|aaa (authentication|authorization))'
+    condition: all of selection_*
+falsepositives:
+    - Account administration (check the change record)
+level: medium

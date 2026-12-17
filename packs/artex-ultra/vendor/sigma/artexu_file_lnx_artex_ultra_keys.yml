@@ -1,0 +1,24 @@
+title: ARTEX Ultra Key Files Written
+id: 6993086f-b7ca-48c6-b64b-1bde91534226
+status: experimental
+description: Detects creation of the key files only ARTEX Ultra writes - the AES-256-GCM secret key (data/secrets/secret.key) and the Ed25519 release-signing keys. Playbook U23.
+author: artex-ultra-detection
+date: 2026-12-14
+references:
+    - https://github.com/markmini1234/ARTEX-Ultra
+logsource:
+    product: linux
+    category: file_event
+detection:
+    selection:
+        TargetFilename|endswith:
+            - '/data/secrets/secret.key'
+            - '/release-signing.key'
+            - '/release-signing.next.key'
+    condition: selection
+falsepositives:
+    - Unrelated software using the same file names; verify the data/ directory belongs to an artex process
+level: high
+tags:
+    - attack.resource-development
+    - attack.t1588.002

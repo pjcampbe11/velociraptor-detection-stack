@@ -1,0 +1,36 @@
+title: NemesIIS Autohunt Worm C2 Domain Lookup
+id: 9a4c1d6e-3f28-4b7a-8e05-b1d2c3e4f5a6
+status: experimental
+description: |
+    Detects DNS lookups for the NemesIIS Autohunt worm's payload and C2 hosts
+    (i./ftp./site. jiancai008.com, i./z. zhzy999.net, x.trustx.cc - also spelled tustx.cc).
+    tustx.cc resolves to shared hosting, so treat a lookup as a lead, not proof.
+references:
+    - https://x.com/ESETresearch/status/2132531261348487376
+author: nemesiis-detection contributors
+date: 2026-12-15
+tags:
+    - attack.command-and-control
+    - attack.t1071.001
+    - attack.t1105
+    - cve.2026-142748
+logsource:
+    category: dns_query
+    product: windows
+detection:
+    selection_sub:
+        QueryName|endswith:
+            - '.jiancai008.com'
+            - '.zhzy999.net'
+            - '.trustx.cc'
+            - '.tustx.cc'
+    selection_apex:
+        QueryName:
+            - 'jiancai008.com'
+            - 'zhzy999.net'
+            - 'trustx.cc'
+            - 'tustx.cc'
+    condition: 1 of selection_*
+falsepositives:
+    - Unlikely
+level: high

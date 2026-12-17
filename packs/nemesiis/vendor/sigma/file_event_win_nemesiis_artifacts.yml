@@ -1,0 +1,40 @@
+title: NemesIIS Web Shell or Staging Artifact Written
+id: cb8695a6-be83-42ec-8af4-6572fd8f8ce2
+status: experimental
+description: |
+    Detects files written after NemesIIS exploitation: script files created by w3wp.exe in
+    web roots, web shell names seen in the wild (w<8 hex>.aspx, _vti_<6 hex>.aspx), loader
+    output and Base64 chunk files in Windows\Temp, and Edge-named Startup persistence.
+references:
+    - https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet
+    - https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748
+author: nemesiis-detection contributors
+date: 2026-12-11
+tags:
+    - attack.persistence
+    - attack.t1505.003
+    - attack.t1547.001
+    - cve.2026-142748
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection_w3wp_script:
+        Image|endswith: '\w3wp.exe'
+        TargetFilename|endswith:
+            - '.aspx'
+            - '.ashx'
+            - '.asmx'
+            - '.asp'
+    filter_w3wp_compile:
+        TargetFilename|contains: '\Temporary ASP.NET Files\'
+    selection_names:
+        TargetFilename|re: '(?i)\\(w[0-9a-f]{8}|_vti_[0-9a-f]{6})\.aspx$'
+    selection_temp:
+        TargetFilename|re: '(?i)\\Windows\\Temp\\(o_[a-z0-9]{6}\.txt|KB\d+\.tmp|[^\\]+\.b64|zz_probe\.txt)$'
+    selection_startup:
+        TargetFilename|re: '(?i)\\Startup\\(MicrosoftEdgeUpdate\.cmd|[0-9a-f]{8}_svc\.cmd)$'
+    condition: (selection_w3wp_script and not filter_w3wp_compile) or selection_names or selection_temp or selection_startup
+falsepositives:
+    - Web deployments that run inside the app pool. Check the writer and the time against change records.
+level: high

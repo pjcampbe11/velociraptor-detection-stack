@@ -1,0 +1,24 @@
+title: ARTEX Ultra Self-Update or Intel Puller Egress
+id: 0ce0ebb9-9834-47e0-9d8b-d138dc2c1754
+status: experimental
+description: Detects an internal host making requests with the ARTEX Ultra self-updater (artex-selfupdate) or intel puller (ARTEX-Ultra/intel-fetch) user agents, or requesting the artex-global release feed. Requires TLS inspection for the user agent. Playbook U24.
+author: artex-ultra-detection
+date: 2026-12-14
+references:
+    - https://github.com/markmini1234/ARTEX-Ultra
+logsource:
+    category: proxy
+detection:
+    selection_ua:
+        c-useragent|startswith:
+            - 'artex-selfupdate'
+            - 'ARTEX-Ultra/'
+    selection_feed:
+        c-uri|contains: '/repos/jiwoochris/artex-global/releases'
+    condition: 1 of selection_*
+falsepositives:
+    - Sanctioned ARTEX Ultra lab hosts
+level: critical
+tags:
+    - attack.resource-development
+    - attack.t1588.002

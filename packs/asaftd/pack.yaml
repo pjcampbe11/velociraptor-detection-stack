@@ -1,0 +1,17 @@
+id: asaftd
+title: Cisco ASA / FTD VPN (CVE-2026-131524)
+upstream: https://github.com/pjcampbe11/asaftd-vpn-detection
+visibility: public
+iocs: [iocs.csv]
+sigma: ["sigma/*.yml"]
+notes: >
+  Mostly firewall and FMC (Linux) content. On Windows endpoints only the
+  network IOCs apply; they go to Suricata and the IOC sweep. The Sigma rules
+  land in the port report as not portable, with the reason.
+
+# Where scripts/sync_packs.py copies from (upstream path -> vendor path).
+sync:
+  repo_dir: asaftd-vpn-detection
+  files:
+    iocs/iocs.csv: iocs.csv
+    rules/sigma/*.yml: sigma/

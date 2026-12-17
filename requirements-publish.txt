@@ -1,0 +1,4 @@
+# Publish and hunt (scripts/stack.py, scripts/respond.py) - talks to the Velociraptor gRPC API
+-r requirements.txt
+pyvelociraptor>=0.1.9
+grpcio>=1.60

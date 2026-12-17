@@ -1,0 +1,18 @@
+{
+ "upstream_commit": "not a git checkout",
+ "files": {
+  "indicators.csv": "e2f54a35b0eb08ea2442bfaa0f51b4e8333d528a01a045c48bc1c901fc5ebff5",
+  "sigma/aws_cloudtrail_aof_anon_bucket_recon.yml": "31da8ceef740f49041fa973487f0f9e758e0259fcab50ee21c78441f61bfbe3f",
+  "sigma/aws_cloudtrail_aof_bedrock_calls.yml": "b1bdf47a84dfa93457227f5e1121fbb3a3bc676500bae0cab898ef4f634dfd9f",
+  "sigma/dns_aof_rebinding_wildcard_oob.yml": "bb0d2fe9919884e2d485116d72ba64a1476a736d3399cf3cf70dbb760f24730c",
+  "sigma/net_connection_win_aof_metadata_unexpected_process.yml": "4165cf96dc6bceeecd7fcf8b35c3c1ce09e449bd42092ec429034de240d007bb",
+  "sigma/proc_creation_lnx_aof_harness_tooling.yml": "51ae59c007de196959119712615d2a0f1e8d26a8e88996793f403333d83b12c8",
+  "sigma/proc_creation_lnx_aof_python_http_listener.yml": "886848b935a8dfb8171993d687edcd652f9c4f37a43d8e247bdbb29e9d760431",
+  "sigma/proc_creation_win_aof_harness_tooling.yml": "728ade2fa473f7330f03e356b15024b7eb978b162961fea25e4c85309d353639",
+  "sigma/web_aof_dangerous_scheme_internal_target.yml": "1547ba5427dd5e94858eef4003fc42400a9e3fff03a6721e57d31acd33dc0418",
+  "sigma/web_aof_ssrf_cloud_metadata.yml": "9cc464f26b1d098582f4476b130de0f7f646071eec2b35cce67b9b882de951f2",
+  "aof_harness.yar": "447d51bf954dcf056e312d42d60ba1ffbb70bfd93d1e33be9770049ba3ad0f65",
+  "aof.rules": "800fe920d26cddae0d625ce7106e07e819839bcbe1f0e060672f448a4f32d8db",
+  "Custom.AOF.Hunt.yaml": "5486d980773acf32192527d5a0f2e03a968f3d3cb669b583b03bc3e8ae07ae46"
+ }
+}

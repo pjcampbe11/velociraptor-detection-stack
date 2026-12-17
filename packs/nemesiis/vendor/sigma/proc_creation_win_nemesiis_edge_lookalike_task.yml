@@ -1,0 +1,30 @@
+title: NemesIIS Persistence - Scheduled Task Named Like Edge or Windows Update
+id: ffd60111-c8b1-47ba-b96b-90133458ef7c
+status: experimental
+description: |
+    Detects schtasks /create for task names seen in NemesIIS follow-on activity:
+    MicrosoftEdgeUpdateTask<4 hex>, WinUpdate*, WinComponent*, WinWatchdog. The real Edge
+    updater uses MicrosoftEdgeUpdateTaskMachineCore and MicrosoftEdgeUpdateTaskMachineUA.
+references:
+    - https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet
+    - https://blackpointcyber.com/blog/nemesiis-exploitation-attempts-and-asp-net-machine-key-target/
+author: nemesiis-detection contributors
+date: 2026-12-11
+tags:
+    - attack.persistence
+    - attack.t1053.005
+    - attack.defense-evasion
+    - attack.t1036.004
+    - cve.2026-142748
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith: '\schtasks.exe'
+        CommandLine|contains: '/create'
+        CommandLine|re: '(?i)(MicrosoftEdgeUpdateTask[0-9a-f]{4}\b|WinUpdate[A-Z0-9]{3,6}\b|WinComponent[A-Z0-9]{3,6}\b|WinWatchdog)'
+    condition: selection
+falsepositives:
+    - Unlikely
+level: high

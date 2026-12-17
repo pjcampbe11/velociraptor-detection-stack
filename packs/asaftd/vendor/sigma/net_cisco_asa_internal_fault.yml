@@ -1,0 +1,46 @@
+title: Cisco ASA/FTD Serious Internal Fault (Fiber Scheduler or Heap)
+id: 9cfe66e7-9163-5417-a605-769d455fe8e4
+status: experimental
+description: |
+    Detects the serious internal error messages Cisco documents for the ASA fiber scheduler
+    and heap (199010, 199011, 716505-716528). A heap overflow in the VPN web server
+    (CVE-2026-131524) that doesn't land cleanly ends in a crash, often after one of these.
+    Stage 1-ExploitAttempt in docs/triage-model.md. Pull `show crashinfo` and open a TAC case.
+references:
+    - https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV
+    - https://sec.cloudapps.cisco.com/security/center/resources/detection_guide_for_continued_attacks
+    - https://www.ncsc.gov.uk/static-assets/documents/malware-analysis-reports/RayInitiator-LINE-VIPER/ncsc-mar-rayinitiator-line-viper.pdf
+author: asaftd-vpn-detection contributors
+date: 2026-12-16
+tags:
+    - attack.initial-access
+    - attack.t1190
+    - attack.impact
+    - attack.t1499.004
+    - cve.2026-131524
+logsource:
+    product: cisco
+    service: asa
+    definition: |
+        Cisco ASA / FTD syslog. Map MessageId to the six-digit message ID (message_id,
+        DeviceEventClassID) and Message to the message text. FTD uses the same IDs with an
+        %FTD- prefix.
+detection:
+    selection:
+        MessageId:
+            - 199010
+            - 199011
+            - 716505
+            - 716507
+            - 716508
+            - 716509
+            - 716510
+            - 716515
+            - 716516
+            - 716519
+            - 716522
+            - 716528
+    condition: selection
+falsepositives:
+    - Real software defects and memory exhaustion (still worth a TAC case)
+level: high

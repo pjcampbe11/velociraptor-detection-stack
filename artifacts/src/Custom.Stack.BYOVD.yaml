@@ -1,0 +1,121 @@
+# BYOVD / "EDR killer" hunt.
+#
+# Why this is in the stack: ransomware crews now routinely load a signed-but-vulnerable
+# kernel driver and use it to kill the EDR before the payload runs. Once that has happened
+# the EDR console shows a healthy, quiet host. Velociraptor is a second, independent agent,
+# so it is a good place to ask "which kernel drivers are actually loaded, and is any of them
+# a known-abusable one?" - across the whole fleet in one hunt.
+#
+# The known-bad list is LOLDrivers (https://www.loldrivers.io). scripts/sync_loldrivers.py
+# downloads its CSV feed and build.py bakes the SHA-256 list into the LOLDrivers parameter
+# below at build time ({{LOLDRIVERS_CSV}} is the placeholder). Without a sync the list is
+# empty and only the signature / location checks run.
+name: Custom.Stack.BYOVD
+description: |
+  Hunt for bring-your-own-vulnerable-driver activity.
+
+    LoadedDrivers   every kernel driver Windows reports (Win32_SystemDriver), hashed and
+                    signature-checked; flags LOLDrivers hash matches, drivers that are not
+                    validly signed, and drivers loaded from an unusual place (outside
+                    C:\Windows, or outside the driver folders without a Microsoft signature).
+    DriverInstalls  System log 7045 "a service was installed" where the service is a
+                    kernel driver - the moment a BYOVD loader registers its driver.
+                    FromUserWritable marks drivers registered from Temp, user profiles etc.
+    StagedDrivers   .sys files written recently to user-writable places (ProgramData,
+                    user profiles, Temp, Public) - where loaders drop the driver first.
+                    Microsoft-signed files (Defender platform updates) are skipped.
+
+  A LOLDrivers match is a strong lead, not proof: some listed drivers ship with real
+  hardware utilities. Check who installed it and when (DriverInstalls) before acting.
+author: velociraptor-detection-stack contributors
+type: CLIENT
+
+parameters:
+  - name: LOLDrivers
+    type: csv
+    description: SHA256,Driver,Category - filled from LOLDrivers by build.py.
+    default: |
+      {{LOLDRIVERS_CSV}}
+  - name: OnlySuspicious
+    type: bool
+    default: Y
+    description: LoadedDrivers returns only flagged drivers (untick for a full inventory).
+  - name: DaysBack
+    type: int
+    default: "30"
+  - name: StagingGlobs
+    type: csv
+    default: |
+      Glob
+      C:\ProgramData\**\*.sys
+      C:\Users\*\AppData\**\*.sys
+      C:\Users\Public\**\*.sys
+      C:\Windows\Temp\**\*.sys
+
+sources:
+  - name: LoadedDrivers
+    query: |
+      -- SHA-256 -> "driver (category)" lookup built once per collection.
+      LET Index <= to_dict(item={
+          SELECT lowcase(string=SHA256) AS _key, format(format="%v (%v)", args=[Driver, Category]) AS _value
+          FROM LOLDrivers WHERE SHA256 })
+
+      -- PathName comes back as \??\C:\..., \SystemRoot\..., System32\... or a full path.
+      LET Drivers = SELECT Name, DisplayName, State, StartMode,
+             regex_replace(re='''(?i)^system32\\''', replace=expand(path='''%SystemRoot%\System32\'''),
+               source=regex_replace(re='''(?i)^\\SystemRoot\\''', replace=expand(path='''%SystemRoot%\'''),
+                 source=regex_replace(re='''^\\\?\?\\''', replace='', source=PathName))) AS Path
+        FROM wmi(query="SELECT Name, DisplayName, State, StartMode, PathName FROM Win32_SystemDriver")
+
+      LET Checked = SELECT Name, DisplayName, State, StartMode, Path,
+             hash(path=Path).SHA256 AS SHA256,
+             authenticode(filename=Path) AS Sig
+        FROM Drivers
+
+      LET Scored = SELECT Name, DisplayName, State, StartMode, Path, SHA256,
+             get(item=Index, field=lowcase(string=SHA256)) AS LOLDriver,
+             Sig.Trusted AS Signature, Sig.SubjectName AS Signer,
+             -- Unusual location: outside C:\Windows entirely, or outside the driver folders and
+             -- not Microsoft-signed (Microsoft ships a few drivers in System32 itself, e.g. cdd.dll).
+             NOT Path =~ '''(?i)^[a-z]:\\Windows\\'''
+               OR (NOT Path =~ '''(?i)\\Windows\\(System32|SysWOW64)\\(drivers|DriverStore)\\'''
+                   AND NOT Sig.SubjectName =~ '''O=Microsoft Corporation''') AS UnusualLocation
+        FROM Checked
+
+      SELECT *, LOLDriver OR (Signature AND Signature != "trusted") OR UnusualLocation AS Flagged
+      FROM Scored
+      WHERE NOT OnlySuspicious OR LOLDriver OR (Signature AND Signature != "trusted") OR UnusualLocation
+
+  - name: DriverInstalls
+    query: |
+      LET Since <= now() - DaysBack * 86400
+      SELECT System.TimeCreated.SystemTime AS Time,
+             EventData.ServiceName AS ServiceName, EventData.ImagePath AS ImagePath,
+             EventData.ServiceType AS ServiceType, EventData.StartType AS StartType,
+             EventData.AccountName AS Account,
+             -- loaders register their driver from wherever they dropped it
+             EventData.ImagePath =~ '''(?i)\\(Users|Temp|ProgramData|AppData|Public)\\|\.tmp$''' AS FromUserWritable
+      FROM parse_evtx(filename=expand(path='''%SystemRoot%\System32\winevt\Logs\System.evtx'''))
+      WHERE System.EventID.Value = 7045
+        AND EventData.ServiceType =~ '''(?i)kernel|file system'''
+        AND System.TimeCreated.SystemTime > Since
+
+  - name: StagedDrivers
+    query: |
+      LET Index <= to_dict(item={
+          SELECT lowcase(string=SHA256) AS _key, format(format="%v (%v)", args=[Driver, Category]) AS _value
+          FROM LOLDrivers WHERE SHA256 })
+      LET Since <= now() - DaysBack * 86400
+      LET Staged = SELECT OSPath, Size, Mtime, Btime, hash(path=OSPath).SHA256 AS SHA256,
+             authenticode(filename=OSPath) AS Sig
+      FROM glob(globs=StagingGlobs.Glob)
+      WHERE NOT IsDir AND (Mtime > Since OR Btime > Since)
+
+      -- Microsoft-signed drivers staged by Windows itself (Defender platform updates) are skipped
+      -- unless OnlySuspicious is off.
+      SELECT OSPath, Size, Mtime, Btime, SHA256,
+             get(item=Index, field=lowcase(string=SHA256)) AS LOLDriver,
+             Sig.Trusted AS Signature, Sig.SubjectName AS Signer
+      FROM Staged
+      WHERE NOT OnlySuspicious OR get(item=Index, field=lowcase(string=SHA256))
+         OR NOT (Sig.Trusted = "trusted" AND Sig.SubjectName =~ '''O=Microsoft Corporation''')

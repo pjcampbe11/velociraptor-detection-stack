@@ -1,0 +1,55 @@
+title: IIS Worker Spawns Shell or Recon Tool - NemesIIS Post-Exploitation
+id: 84d810c6-f8e1-40bf-a539-be3389c7266b
+status: experimental
+description: |
+    Detects w3wp.exe starting a command shell, PowerShell, a discovery tool or a common LOLBin.
+    This is the main sign that NemesIIS (CVE-2026-142748) or any other web RCE ran code.
+    It is the "if you only run one rule" detection in this repo.
+references:
+    - https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet
+    - https://www.crowdstrike.com/en-us/blog/crowdstrike-responds-to-exploitation-nemesiis/
+author: nemesiis-detection contributors
+date: 2026-12-11
+tags:
+    - attack.initial-access
+    - attack.t1190
+    - attack.execution
+    - attack.t1059.001
+    - attack.t1059.003
+    - attack.discovery
+    - attack.t1033
+    - cve.2026-142748
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_parent:
+        ParentImage|endswith: '\w3wp.exe'
+    selection_child:
+        Image|endswith:
+            - '\cmd.exe'
+            - '\powershell.exe'
+            - '\pwsh.exe'
+            - '\whoami.exe'
+            - '\hostname.exe'
+            - '\ipconfig.exe'
+            - '\tasklist.exe'
+            - '\netstat.exe'
+            - '\net.exe'
+            - '\net1.exe'
+            - '\route.exe'
+            - '\systeminfo.exe'
+            - '\nltest.exe'
+            - '\certutil.exe'
+            - '\bitsadmin.exe'
+            - '\mshta.exe'
+            - '\rundll32.exe'
+            - '\regsvr32.exe'
+            - '\wscript.exe'
+            - '\cscript.exe'
+            - '\schtasks.exe'
+            - '\findstr.exe'
+    condition: all of selection_*
+falsepositives:
+    - Exchange, SharePoint, WSUS and some line-of-business apps start cmd or PowerShell from w3wp. Baseline and exclude by host and command line.
+level: high

@@ -1,0 +1,36 @@
+title: Cisco ASA/FTD Packet Capture Started or File Copied Off the Device
+id: 2c5cc07a-ffb7-536f-b3e8-6a5130927ab2
+status: experimental
+description: |
+    Detects packet captures and copies to TFTP, FTP, SCP, HTTP(S) or SMB from the ASA/FTD
+    CLI. LINE VIPER performed packet captures and the 2024 ArcaneDoor implant exfiltrated
+    captures and `show configuration` output.
+references:
+    - https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV
+    - https://sec.cloudapps.cisco.com/security/center/resources/detection_guide_for_continued_attacks
+    - https://www.ncsc.gov.uk/static-assets/documents/malware-analysis-reports/RayInitiator-LINE-VIPER/ncsc-mar-rayinitiator-line-viper.pdf
+author: asaftd-vpn-detection contributors
+date: 2026-12-16
+tags:
+    - attack.collection
+    - attack.credential-access
+    - attack.t1040
+    - attack.t1602.002
+logsource:
+    product: cisco
+    service: asa
+    definition: |
+        Cisco ASA / FTD syslog. Map MessageId to the six-digit message ID (message_id,
+        DeviceEventClassID) and Message to the message text. FTD uses the same IDs with an
+        %FTD- prefix.
+detection:
+    selection_id:
+        MessageId:
+            - 111008
+            - 111010
+    selection_cmd:
+        Message|re: '(?i)(\bcapture \S+|copy \S+ (tftp|ftp|scp|http|https|smb):)'
+    condition: all of selection_*
+falsepositives:
+    - Troubleshooting captures and scheduled configuration backups
+level: high

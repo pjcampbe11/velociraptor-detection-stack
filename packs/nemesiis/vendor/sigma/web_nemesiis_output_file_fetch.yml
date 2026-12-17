@@ -1,0 +1,24 @@
+title: NemesIIS Two-Request Loader Output Fetch
+id: a8165f6b-13ba-4622-a505-892e0712c111
+status: experimental
+description: |
+    Detects an HTTP request for o_<6 chars>.txt, the output file the NemesIIS two-request
+    loader writes to C:\Windows\TEMP and then reads back. A hit means the first request ran
+    a command (stage 2a in docs/triage-model.md).
+references:
+    - https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet
+author: nemesiis-detection contributors
+date: 2026-12-11
+tags:
+    - attack.initial-access
+    - attack.t1190
+    - cve.2026-142748
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-stem|re: '(?i)/o_[a-z0-9]{6}\.txt$'
+    condition: selection
+falsepositives:
+    - A site that really serves files named like this. Check your content first.
+level: high

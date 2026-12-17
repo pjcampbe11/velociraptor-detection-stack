@@ -1,0 +1,12 @@
+# title: what else is on the subnet - and which hosts have no agent?
+# passive: every enrolled host reports its ARP/NDP neighbours
+$ python scripts/stack.py --api api.config.yaml hunt --artifacts Custom.Stack.LanDiscovery --labels canary
+  hunt     H.DCHQBB305656E  state=RUNNING  scope=label canary
+  sources  2 across 1 artifact(s)
+  expires  4h   description: LAN-discovery-canary
+Follow it in the GUI under Hunt Manager, or: stack.py results <HuntId>
+@pause 1
+# compare neighbours with enrolled clients -> coverage gaps
+$ python scripts/stack.py --api api.config.yaml coverage --hunt <HuntId> --cidr 192.0.2.0/24
+  coverage list written to C:\Users\analyst\ThreatHunt\e2e_logs6\uncovered.txt  (contents not shown)
+@pause 1

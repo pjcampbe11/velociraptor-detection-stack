@@ -1,0 +1,60 @@
+title: NemesIIS Autohunt Worm or Loader Execution
+id: 6b1f0c2e-5d47-4a8e-9b3a-2f7c1e94a0d1
+status: experimental
+description: |
+    Detects the NemesIIS Autohunt self-spreading worm (sihosts.exe) and its loader (iis.exe,
+    re-dropped as dll.exe / dfsvc.exe / dllhost.exe) by hash, by the worm's file name, by
+    execution from the Public staging folders, or by the persistence it creates. The real
+    Windows binary is sihost.exe (no "s"). Real Edge Update tasks exist, so the task selection
+    keys on the WinDefUpd names and on task actions under C:\Users\Public\, not on Edge names.
+references:
+    - https://x.com/ESETresearch/status/2132531261348487376
+    - https://www.virustotal.com/gui/file/02c28d2dc4913434607a15947b93dc7c6185f7009f190bac8fc648e2d681fd41
+    - https://www.virustotal.com/gui/file/3915ffe2f8f9bf922b3c2932bc36567d3502eb3d4ea39c6227ebb178715e5647
+author: nemesiis-detection contributors
+date: 2026-12-15
+tags:
+    - attack.lateral-movement
+    - attack.t1210
+    - attack.persistence
+    - attack.t1053.005
+    - attack.defense-evasion
+    - attack.t1036.005
+    - attack.impact
+    - attack.t1496
+    - cve.2026-142748
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_hash:
+        Hashes|contains:
+            - 'SHA256=02C28D2DC4913434607A15947B93DC7C6185F7009F190BAC8FC648E2D681FD41'
+            - 'SHA256=3915FFE2F8F9BF922B3C2932BC36567D3502EB3D4EA39C6227EBB178715E5647'
+            - 'SHA1=DC7354F29D4C16DD1311F0FE6CCA734D297C321B'
+            - 'SHA1=9F958B7BC46E3F8CBF64A56523D261524F4F1D6E'
+    selection_name:
+        Image|endswith: '\sihosts.exe'
+    selection_path:
+        - Image|contains:
+              - '\Users\Public\MicrosoftEdgeUpdate\'
+              - '\Users\Public\Update\'
+              - '\Users\Public\Music\Windows\'
+        - Image|endswith: '\Windows\Fonts\iisadmin.exe'
+    schtasks_create:
+        Image|endswith: '\schtasks.exe'
+        CommandLine|contains: '/create'
+    selection_task_name:
+        CommandLine|re: '(?i)/tn\s+"?(WinDefUpd|WinDefUpdBoot)"?(\s|$)'
+    selection_task_action:
+        CommandLine|contains: '\Users\Public\'
+    selection_c2:
+        CommandLine|contains:
+            - 'jiancai008.com'
+            - 'zhzy999.net'
+            - 'trustx.cc'
+            - 'tustx.cc'
+    condition: selection_hash or selection_name or selection_path or (schtasks_create and 1 of selection_task_*) or selection_c2
+falsepositives:
+    - Software that installs itself under C:\Users\Public\Update\ (rare; check signer)
+level: high

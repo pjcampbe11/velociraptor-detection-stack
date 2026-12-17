@@ -1,0 +1,25 @@
+# AOF - autonomous offensive framework campaigns (AI-agent driven intrusion sets).
+# This is the worked example the docs walk through end to end.
+id: aof
+title: AOF detection engineering
+upstream: https://github.com/pjcampbe11/aof-detection-engineering
+visibility: public
+iocs: [indicators.csv]
+sigma: ["sigma/*.yml"]
+yara: [aof_harness.yar]
+suricata: [aof.rules]
+# Upstream already ships a Velociraptor artifact; it is deployed as-is.
+artifacts: [Custom.AOF.Hunt.yaml]
+notes: >
+  Custom.AOF.Hunt.yaml carries the pslist(pid=...) fix (upstream used pids=,
+  which Velociraptor 0.77 rejects). Push that fix upstream too.
+
+# Where scripts/sync_packs.py copies from (upstream path -> vendor path).
+sync:
+  repo_dir: aof-detection-engineering
+  files:
+    iocs/indicators.csv: indicators.csv
+    detections/sigma/*.yml: sigma/
+    detections/yara/aof_harness.yar: aof_harness.yar
+    detections/suricata/aof.rules: aof.rules
+    detections/velociraptor/Custom.AOF.Hunt.yaml: Custom.AOF.Hunt.yaml

@@ -1,0 +1,32 @@
+title: Cisco FMC Intrusion Artifacts Written to Disk
+id: 4ddc178a-1070-55cd-8f64-83fb0c0ed98d
+status: experimental
+description: |
+    Detects files Talos reported on compromised FMCs: the home.jsp web shell, cmd.jar,
+    socks5.py, and a license.tmp in /var/tmp. Needs file monitoring on the FMC (auditd or
+    integrity monitoring forwarded as syslog).
+references:
+    - https://blog.talosintelligence.com/fmc-ongoing-exploitation
+    - https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-hardening-asaftdfmc-uvpPROhN
+author: asaftd-vpn-detection contributors
+date: 2026-12-16
+tags:
+    - attack.persistence
+    - attack.t1505.003
+    - cve.2026-20079
+    - cve.2026-20316
+logsource:
+    product: linux
+    category: file_event
+detection:
+    selection_names:
+        TargetFilename|endswith:
+            - '/home.jsp'
+            - '/cmd.jar'
+            - '/socks5.py'
+    selection_license:
+        TargetFilename: '/var/tmp/license.tmp'
+    condition: 1 of selection_*
+falsepositives:
+    - home.jsp may exist legitimately in some web applications; on FMC check the Tomcat webroot it was written to
+level: high

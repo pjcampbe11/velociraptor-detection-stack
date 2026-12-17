@@ -1,0 +1,15 @@
+id: mcp-tunnels
+title: MCP servers, stdio bridges and reverse tunnels
+upstream: https://github.com/pjcampbe11/mcp-tunnels
+visibility: public
+sigma: ["sigma/*.yml"]
+notes: >
+  Tunnel-provider domains come from the network_connection Sigma rule and are
+  turned into Suricata DNS/SNI rules by the build. The host hunt is the
+  hand-written Custom.Stack.MCPTunnel artifact (port of hunt/Find-McpTunnel.ps1).
+
+# Where scripts/sync_packs.py copies from (upstream path -> vendor path).
+sync:
+  repo_dir: mcp-tunnels
+  files:
+    detections/sigma/*.yml: sigma/

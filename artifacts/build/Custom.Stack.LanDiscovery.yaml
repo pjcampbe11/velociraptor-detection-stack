@@ -1,0 +1,81 @@
+# Run on one or more enrolled hosts to learn what else lives on their LAN.
+# scripts/stack.py coverage then compares the result with enrolled clients and
+# lists hosts that have no agent (enroll them, or sweep them agentless).
+name: Custom.Stack.LanDiscovery
+description: |
+  LAN discovery from an enrolled Windows host.
+
+    Neighbors   passive: the host's neighbor (ARP / NDP) cache - every LAN address it
+                has recently talked to, with MAC. Sends nothing on the network.
+    Sweep       active, OFF by default: TCP connect to a short port list on every
+                address of SweepCidr. Use only on networks you are allowed to scan.
+                Needs PowerShell on the host; runs it through execve.
+
+  Results feed: python scripts/stack.py coverage --hunt <HuntId> --cidr <range>
+author: velociraptor-detection-stack contributors
+type: CLIENT
+
+# The Sweep source runs PowerShell (execve), so launching this needs EXECVE.
+required_permissions:
+  - EXECVE
+
+parameters:
+  - name: IncludeIPv6
+    type: bool
+    description: Also list IPv6 neighbors (link-local addresses are noisy; off by default).
+  - name: DoSweep
+    type: bool
+    description: Run the active TCP sweep (off by default).
+  - name: SweepCidr
+    description: IPv4 range to sweep, /24 or smaller (e.g. 10.0.0.0/24).
+    default: ""
+  - name: SweepPorts
+    description: Comma-separated TCP ports. 445/3389/5985 find Windows hosts; 22 Linux; 80/443 everything else.
+    default: "445,3389,5985,22,80,443"
+  - name: TimeoutMs
+    type: int
+    default: "300"
+
+sources:
+  - name: Neighbors
+    query: |
+      -- MSFT_NetNeighbor State: 2=Incomplete 3=Probe 4=Delay 5=Stale 6=Reachable 7=Permanent
+      -- WMI returns State as uint8. Plain comparisons work on it; "State IN (...)" never
+      -- matches and int(int=State) returns 0 (both seen on 0.77.4: the first live runs
+      -- returned no rows). So: range comparison, and str() for the lookup key.
+      SELECT IPAddress, LinkLayerAddress AS MAC, InterfaceAlias,
+             if(condition=AddressFamily = 2, then="IPv4", else="IPv6") AS Family,
+             get(item=dict(`2`="Incomplete", `3`="Probe", `4`="Delay", `5`="Stale", `6`="Reachable", `7`="Permanent"),
+                 member=str(str=State)) AS NeighborState
+      FROM wmi(query="SELECT IPAddress, LinkLayerAddress, InterfaceAlias, AddressFamily, State FROM MSFT_NetNeighbor",
+               namespace="ROOT/StandardCimv2")
+      WHERE State >= 3 AND State <= 6
+        AND LinkLayerAddress AND NOT LinkLayerAddress =~ "^(00-00-00-00-00-00|FF-FF-FF-FF-FF-FF|01-00-5E|33-33)"
+        AND (AddressFamily = 2 OR IncludeIPv6)
+
+  - name: Sweep
+    query: |
+      -- The PowerShell below only opens TCP connections and prints "ip,port" for each open one.
+      LET Script <= '''
+      param($cidr, $ports, $timeout)
+      $ip, $bits = $cidr.Split('/'); $bits = [int]$bits
+      if ($bits -lt 24) { Write-Output "error,refusing to sweep larger than /24"; exit }
+      $b = ([System.Net.IPAddress]::Parse($ip)).GetAddressBytes(); [array]::Reverse($b)
+      $base = [BitConverter]::ToUInt32($b, 0) -band (-bnot ([uint32]([math]::Pow(2, 32 - $bits) - 1)))
+      $n = [math]::Pow(2, 32 - $bits)
+      foreach ($i in 1..($n - 2)) {
+        $x = [BitConverter]::GetBytes([uint32]($base + $i)); [array]::Reverse($x)
+        $addr = ([System.Net.IPAddress]$x).ToString()
+        foreach ($p in $ports.Split(',')) {
+          $c = New-Object System.Net.Sockets.TcpClient
+          try { if ($c.ConnectAsync($addr, [int]$p).Wait([int]$timeout)) { Write-Output "$addr,$p" } } catch {} finally { $c.Dispose() }
+        }
+      }
+      '''
+      LET Runner = SELECT Stdout FROM execve(argv=["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+          "& { " + Script + " } -cidr '" + SweepCidr + "' -ports '" + SweepPorts + "' -timeout " + str(str=TimeoutMs)],
+          sep="\n")
+      SELECT * FROM if(condition=DoSweep AND SweepCidr =~ "^[0-9.]+/[0-9]+$" AND SweepPorts =~ "^[0-9,]+$", then={
+        SELECT split(string=Stdout, sep=",")[0] AS IPAddress, int(int=split(string=Stdout, sep=",")[1]) AS OpenPort
+        FROM Runner WHERE Stdout =~ "^[0-9.]+,[0-9]+$"
+      })

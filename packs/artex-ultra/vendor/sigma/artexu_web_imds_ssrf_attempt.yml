@@ -1,0 +1,27 @@
+title: Cloud Metadata Address in a Web Request Parameter
+id: 59268aa0-5f94-462b-a23f-51ae673b9bea
+status: experimental
+description: Detects SSRF attempts that name the instance metadata service or managed identity token endpoint in a request. ARTEX Ultra's SSRF coverage domain lists 169.254.169.254 explicitly. Playbook U18.
+author: artex-ultra-detection
+date: 2026-12-14
+references:
+    - https://github.com/markmini1234/ARTEX-Ultra
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-query|contains:
+            - '169.254.169.254'
+            - 'metadata.google.internal'
+            - '/metadata/identity'
+            - '100.100.100.200'
+            - '169%2E254%2E169%2E254'
+    condition: selection
+falsepositives:
+    - Applications that legitimately accept internal URLs as parameters
+level: high
+tags:
+    - attack.initial-access
+    - attack.t1190
+    - attack.credential-access
+    - attack.t1552.005

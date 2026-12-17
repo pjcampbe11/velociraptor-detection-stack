@@ -1,0 +1,31 @@
+title: NemesIIS CVE-2026-142748 Scan or Probe
+id: 0d0d8eaa-279c-4248-a008-fa3b96b39ec0
+status: experimental
+description: |
+    Detects requests that probe for NemesIIS without an injected payload: repeated "/.../"
+    multi-dot segments, or references to the WinSxS aspnet_webadmin carrier page. This is the
+    "0-Scan" stage in docs/triage-model.md. Use it to find sources to block and to scope
+    which servers were targeted. Requests that also carry payload traits are covered by
+    web_nemesiis_exploit_request.yml.
+references:
+    - https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet
+    - https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748
+author: nemesiis-detection contributors
+date: 2026-12-11
+tags:
+    - attack.reconnaissance
+    - attack.t1595.002
+    - cve.2026-142748
+logsource:
+    category: webserver
+detection:
+    selection_multidot:
+        cs-uri-stem|re: '(/\.\.\.+){3,}'
+    selection_winsxs:
+        cs-uri-stem|contains:
+            - 'WinSxS'
+            - 'aspnet_webadmin'
+    condition: 1 of selection_*
+falsepositives:
+    - Generic path traversal scanners
+level: medium

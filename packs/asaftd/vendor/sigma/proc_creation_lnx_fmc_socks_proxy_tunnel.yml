@@ -1,0 +1,33 @@
+title: SOCKS5 Proxy Script or Reverse SSH Tunnel on Cisco FMC
+id: d165560e-dbb0-5e77-afb5-2aef5dff65cc
+status: experimental
+description: |
+    Detects socks5.py or a reverse SSH tunnel started on the FMC. Talos saw cluster
+    UAT-11988 tunnel from FMC to LDAP, LDAPS, Kerberos, SMB, RPC and WinRM before deploying
+    Qilin ransomware.
+references:
+    - https://blog.talosintelligence.com/fmc-ongoing-exploitation
+    - https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-hardening-asaftdfmc-uvpPROhN
+author: asaftd-vpn-detection contributors
+date: 2026-12-16
+tags:
+    - attack.command-and-control
+    - attack.t1090
+    - attack.t1572
+logsource:
+    product: linux
+    category: process_creation
+    definition: |
+        Secure Firewall Management Center (FMC) process or audit logging forwarded as
+        syslog. FMC runs a hardened Linux; it doesn't take a third-party EDR.
+detection:
+    selection_socks:
+        CommandLine|contains: 'socks5.py'
+    selection_ssh:
+        CommandLine|contains|all:
+            - 'ssh '
+            - ' -R '
+    condition: 1 of selection_*
+falsepositives:
+    - Reverse SSH used by an administrator for support access (not expected on FMC)
+level: high

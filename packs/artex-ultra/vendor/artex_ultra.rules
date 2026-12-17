@@ -1,0 +1,21 @@
+# ARTEX / ARTEX Ultra network rules. SIDs 9927001-9927099.
+# Source references are in the playbook (Appendix C). HTTP rules on encrypted
+# traffic need TLS inspection or a sensor behind the TLS terminator.
+
+# --- Target view: requests arriving at your web tier -------------------------
+alert http any any -> $HOME_NET any (msg:"ARTEXU enrichment prober User-Agent (artex-enrich)"; flow:established,to_server; http.user_agent; content:"artex-enrich/"; startswith; fast_pattern; classtype:attempted-recon; metadata:playbook U01; sid:9927001; rev:1;)
+alert http any any -> $HOME_NET any (msg:"ARTEXU norma SDK WebFetch User-Agent"; flow:established,to_server; http.method; content:"GET"; http.user_agent; content:"norma/"; startswith; fast_pattern; classtype:attempted-recon; metadata:playbook U02; sid:9927002; rev:1;)
+alert http any any -> $HOME_NET any (msg:"ARTEXU api-recon harvester User-Agent (spa-api-recon)"; flow:established,to_server; http.user_agent; content:"(spa-api-recon"; fast_pattern; classtype:attempted-recon; metadata:playbook U03; sid:9927003; rev:1;)
+alert http any any -> $HOME_NET any (msg:"ARTEXU Ultra intel hub polling a feed (ARTEX-Ultra/intel-fetch)"; flow:established,to_server; http.user_agent; content:"ARTEX-Ultra/"; startswith; fast_pattern; classtype:misc-activity; metadata:playbook U05; sid:9927004; rev:1;)
+alert http any any -> $HOME_NET any (msg:"ARTEXU enrichment prober high-rate fan-out"; flow:established,to_server; http.user_agent; content:"artex-enrich/"; startswith; fast_pattern; detection_filter:track by_src, count 30, seconds 300; classtype:attempted-recon; metadata:playbook U06; sid:9927005; rev:1;)
+alert http any any -> $HOME_NET any (msg:"ARTEXU cloud metadata address in request (possible IMDS SSRF)"; flow:established,to_server; http.uri; content:"169.254.169.254"; nocase; fast_pattern; classtype:web-application-attack; metadata:playbook U18; sid:9927006; rev:1;)
+alert http any any -> $HOME_NET any (msg:"ARTEXU managed identity token path in request (possible IMDS SSRF)"; flow:established,to_server; http.uri; content:"/metadata/identity/oauth2/token"; nocase; fast_pattern; classtype:web-application-attack; metadata:playbook U18; sid:9927007; rev:1;)
+alert http any any -> $HOME_NET any (msg:"ARTEXU request for source-control lure path Ultra scores as honeypot"; flow:established,to_server; http.uri; content:"/.git/"; nocase; fast_pattern; pcre:"/\/\.git\/(config|HEAD|index)$/Ui"; classtype:attempted-recon; metadata:playbook U12; sid:9927008; rev:1;)
+
+# --- Operator view: an ARTEX / Ultra host inside your network ----------------
+alert http $HOME_NET any -> any any (msg:"ARTEXU Ultra self-updater User-Agent (artex-selfupdate)"; flow:established,to_server; http.user_agent; content:"artex-selfupdate"; startswith; fast_pattern; classtype:policy-violation; metadata:playbook U24; sid:9927020; rev:1;)
+alert http $HOME_NET any -> any any (msg:"ARTEXU Ultra release-feed check (jiwoochris/artex-global)"; flow:established,to_server; http.uri; content:"/repos/jiwoochris/artex-global/releases"; fast_pattern; classtype:policy-violation; metadata:playbook U24; sid:9927021; rev:1;)
+alert http any 8787 -> any any (msg:"ARTEXU ARTEX console page served (global/Ultra title)"; flow:established,to_client; http.response_body; content:"ARTEX: Autonomous Penetration Testing Console"; fast_pattern; classtype:policy-violation; metadata:playbook U23; sid:9927022; rev:1;)
+alert http any 8787 -> any any (msg:"ARTEXU ARTEX console page served (any build)"; flow:established,to_client; http.response_body; content:"Autonomous Penetration Testing Console"; fast_pattern; content:"ARTEX"; classtype:policy-violation; metadata:playbook U23; sid:9927023; rev:1;)
+alert http any any -> any any (msg:"ARTEXU Ultra recording proxy egress block body"; flow:established,to_client; http.response_body; content:"egress blocked by ARTEX platform policy"; fast_pattern; classtype:policy-violation; metadata:playbook U23; sid:9927024; rev:1;)
+alert tls $HOME_NET any -> any any (msg:"ARTEXU TLS to GitHub release-asset host from a server (verify with U24)"; flow:established,to_server; tls.sni; content:"release-assets.githubusercontent.com"; endswith; fast_pattern; classtype:misc-activity; metadata:playbook U24; threshold:type limit, track by_src, count 1, seconds 3600; sid:9927025; rev:1;)

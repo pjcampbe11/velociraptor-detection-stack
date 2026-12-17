@@ -1,0 +1,18 @@
+{
+ "upstream_commit": "not a git checkout",
+ "files": {
+  "artex_ultra_indicators.csv": "c243164fb1892cdc1a70d3c40e4e0e8d6a59f872e2a8a4fbd13edea705172f98",
+  "sigma/artexu_file_lnx_artex_ultra_keys.yml": "5136e524d71d533c87505e93add944cd70561ab30f811722c6788996d68300d0",
+  "sigma/artexu_proc_imds_token_request.yml": "2858d8a69ea614da94354c6789befc48516eff795a583c79635092660b90d85a",
+  "sigma/artexu_proc_lnx_artex_server.yml": "e93522762438dd2668eba916ac786fbf4f95ee2743842e74786d8746374dce2d",
+  "sigma/artexu_proc_lnx_artex_ultra_sandbox_bwrap.yml": "0494d8a5dc65dd85ed2240be959c46f4f24dea42ecd0d089999fa12ab86718d4",
+  "sigma/artexu_proc_lnx_web_server_spawns_shell.yml": "55eb53bdfde52c036e13dce179decff1ce72dac43b19df2a13d7a71bd9e73198",
+  "sigma/artexu_proxy_ultra_selfupdate_or_intel_egress.yml": "5e4b0214e32938ec97bce8ff9e977f6ca8b0886b15b3ddc53dbd9f9c6be8ad4a",
+  "sigma/artexu_web_artex_recon_user_agents.yml": "997d51370eab93ecbf408e10d8db3adb9aa315b3c822933387f2bc9bd49380b1",
+  "sigma/artexu_web_imds_ssrf_attempt.yml": "fafc1c2f8a876c5799273b8d8c52afc8af8d569ce5f3c26dc7800637843b7a1b",
+  "sigma/artexu_web_ultra_intel_fetch_user_agent.yml": "98fd41991bad63d2e5727199fd55f0f044eabdf619a796d52b139a82f5ee1efa",
+  "sigma/artexu_web_ultra_lure_paths.yml": "2bb551b984ec001dfd4837951d52b0933cc462e8862d9790dd4fb4708cf038d5",
+  "artex_ultra.rules": "152ab37b4fc0aadc5b9946e5b122f8370ab8400c5ef6d018d67f65286c74a3dd",
+  "Custom.ARTEXUltra.Triage.yaml": "a85f38208098fc8dd7d86a12d727ac2d9554f03b7b9fb50d9aa3ae29933c5cfc"
+ }
+}

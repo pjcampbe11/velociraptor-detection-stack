@@ -1,0 +1,59 @@
+# title: a critical threat drops: repo -> artifacts -> canary hunt
+# who is enrolled? then mark a small canary group
+$ python scripts/stack.py --api api.config.yaml clients
+C.0123456789abcdef  WKS-HUNT01                windows  canary               2026-12-17T09:00:36.549520015Z
+1 client(s)
+@pause 1
+$ python scripts/stack.py --api api.config.yaml label --hostname-regex . --add canary
+  C.0123456789abcdef  WKS-HUNT01                  -> canary
+1 client(s) labelled canary
+@pause 1
+# one command: sync the threat repo, port it, test, verify, publish, hunt, collect
+$ python scripts/respond.py --repo ../nemesiis-detection --api api.config.yaml --private-dir ../private_packs --wait-minutes 4
+=== 1. pack
+  existing pack: nemesiis
+=== 2. sync
+  $ python scripts/sync_packs.py --sources C:\Users\analyst\ThreatHunt\src_repos --pack nemesiis --private-dir C:\Users\analyst\ThreatHunt\private_packs
+  nemesiis: up to date (15 files)
+=== 3. build
+  $ python scripts/build.py --private-dir C:\Users\analyst\ThreatHunt\private_packs
+packs: 5 public, 3 private built
+sigma: 31 ported, 24 not ported (docs/port-report.md)
+iocs:  124 swept on hosts, 82 not host-checkable
+yara:  19 rules
+artifacts: Custom.AOF.Hunt.yaml, Custom.ARTEXUltra.Triage.yaml, Custom.Stack.BYOVD.yaml, Custom.Stack.IOCSweep.yaml, Custom.Stack.LanDiscovery.yaml, Custom.Stack.MCPTunnel.yaml, Custom.Stack.PS4104.yaml, Custom.Stack.Sigma.yaml, Custom.Stack.WindowsPersistence.yaml, Custom.Stack.Yara.yaml
+suricata generated SIDs end at 9950220
+=== 4. test
+  $ python -m pytest -q tests
+...........................................s...                          [100%]
+46 passed, 1 skipped in 6.49s
+=== 5. verify
+  ok   Custom.AOF.Hunt.yaml
+  ok   Custom.ARTEXUltra.Triage.yaml
+  ok   Custom.Stack.BYOVD.yaml
+  ... (+9 similar)
+=== 6. publish
+  FAILED    Custom.AOF.Hunt
+      Starting query execution.
+      artifact_set: Unable to override built in artifact Custom.AOF.Hunt
+  published Custom.ARTEXUltra.Triage
+  published Custom.Stack.BYOVD
+  published Custom.Stack.IOCSweep
+  ... (+8 similar)
+11 artifact(s) published
+=== 7. hunt
+  scope: label 'canary'
+  hunt     H.DCHQA0OGJSRS6  state=RUNNING  scope=label canary
+  sources  44 across 11 artifact(s)
+  expires  72h   description: nemesiis: respond.py sweep (label 'canary')
+Follow it in the GUI under Hunt Manager, or: stack.py results <HuntId>
+=== 8. results
+  waiting for clients to finish (at most 15 min) ...
+  clients: 0 started, 0 finished, 0 error, 0 still running
+  ... (2 lines trimmed) ...
+  letting the server merge results (15s) ...
+  results written to C:\Users\analyst\velociraptor-detection-stack\results\H.DCHQA0OGJSRS6  (contents not shown: scan results stay on the hunt box)
+Canary results are in C:\Users\analyst\velociraptor-detection-stack\results\H.DCHQA0OGJSRS6. Read them. If they are clean and quiet, widen:
+  python scripts/stack.py --api api.config.yaml hunt --expires-hours 72
+  python scripts/stack.py --api api.config.yaml results <HuntId> --out results/<HuntId>
+@pause 1

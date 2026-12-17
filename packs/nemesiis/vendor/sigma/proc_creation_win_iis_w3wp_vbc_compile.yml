@@ -1,0 +1,27 @@
+title: IIS Worker Compiles VB.NET - Possible NemesIIS Exploitation
+id: 105a70a4-07a2-4508-bb46-2dcaea0ef17d
+status: experimental
+description: |
+    Detects w3wp.exe starting vbc.exe. NemesIIS forces ASP.NET to compile the WinSxS
+    aspnet_webadmin default.aspx as VB.NET, and each compile starts vbc.exe (usually twice).
+    Legit VB.NET apps also do this after a recycle or deploy, so this is low on its own.
+    Raise it when a shell follows within a minute on the same host (see queries/*/04*).
+references:
+    - https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet
+author: nemesiis-detection contributors
+date: 2026-12-11
+tags:
+    - attack.defense-evasion
+    - attack.t1027.004
+    - cve.2026-142748
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        ParentImage|endswith: '\w3wp.exe'
+        Image|endswith: '\vbc.exe'
+    condition: selection
+falsepositives:
+    - First request to a VB.NET page after an app pool recycle or deployment
+level: low

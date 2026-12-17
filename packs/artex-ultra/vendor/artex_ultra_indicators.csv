@@ -1,0 +1,49 @@
+value,type,context,component_or_source,build,confidence,origin
+artex-enrich/1.0,string,HTTP User-Agent at targets,`enrich/enrich.go`,All ARTEX,very high,source
+norma/0.4,string,HTTP User-Agent at targets,norma `tool/webfetch.go` (v0.4.3 and v0.4.4),All ARTEX,very high,source
+Mozilla/5.0 (spa-api-recon),string,HTTP User-Agent at targets,`skills/api-recon/scripts/harvest_static.py`,All ARTEX,very high,source
+Mozilla/5.0 (spa-api-recon spider),string,HTTP User-Agent at targets,`skills/api-recon/scripts/spider_mpa.py`,All ARTEX,very high,source
+artex-selfupdate,string,HTTP User-Agent in egress,"`selfupdate/github.go`, `selfupdate/stage.go`",Ultra (global unconfirmed),very high,source
+ARTEX-Ultra/intel-fetch,string,HTTP User-Agent at feed servers,`security/intel/fetch.go`,Ultra only,very high,source
+【ARTEX 平台管控·非目标防御】,string,Guard block text in logs and model inputs,`guard/guard.go`,All global-lineage builds,very high,source
+egress blocked by ARTEX platform policy,string,Recording-proxy 403 body,`traffic/egress.go`,Ultra,very high,source
+ARTEX: Autonomous Penetration Testing Console,string,HTML title (en),`web/src/config/app-config.ts`,"Global, Ultra",high,source
+ARTEX — 自主渗透测试控制台,string,HTML title (zh),same,"Global, Ultra",high,source
+ARTEX — Autonomous Penetration Testing Console,string,HTML title,upstream web,Upstream,high,source
+HeadlessChrome,string,HTTP User-Agent,Puppeteer/Playwright Chromium,Generic,low alone,source
+"curl/7.88.1`, `Python-urllib/3.12",string,HTTP User-Agent,`python:3.12-slim-bookworm` image defaults,Generic,low alone,source
+Process artex with -addr / -proxy,host_artifact,Main binary,,All,high,source
+Process artex-release,host_artifact,Signed bundle installer,,Ultra,high,source
+"Ports 8787 (console), 8788 (proxy)",host_artifact,Default listeners,,All,high,source
+data/_ca/mitmproxy-ca-cert.pem,host_artifact,Recording-proxy CA,,All,high,source
+data/jwt.key,host_artifact,JWT signing key,,All,high,source
+"data/secrets/secret.key (32 bytes, 0600)",host_artifact,AES-256-GCM key for stored secrets,,Ultra,high,source
+"data/release-signing.key, data/release-signing.next.key",host_artifact,Ed25519 release keys,,Ultra,high,source
+bwrap --die-with-parent --new-session --unshare-all --clearenv,host_artifact,Sandbox-mode children,,Ultra,high,source
+"Env ARTEX_TOOL_SANDBOX, ARTEX_SETUP_TOKEN, ARTEX_ADMIN_PASSWORD, ARTEX_BIND, ARTEX_PG_DSN, ARTEX_LLM_*, ARTEX_LANG",host_artifact,Container environment,,"Global, Ultra",high,source
+"Env HTTP_PROXY=http://127.0.0.1:8788, NODE_EXTRA_CA_CERTS=…/_ca/mitmproxy-ca-cert.pem",host_artifact,Worker shell children,,All,high,source
+"Tables sec_* (22), exploration_nodes, exploration_edges, activity, intercept_pending, traffic_evidence_snapshots",host_artifact,PostgreSQL,,`sec_*` = Ultra,high,source
+Image ghcr.io/jiwoochris/artex-global,host_artifact,Compose default,,"Global, Ultra",high,source
+Image autumn27/artex,host_artifact,Upstream compose (removed from Docker Hub),,Upstream,high,source
+144.172.64.128,ip,Storm-0940; vendor-credential app sign-ins,"Microsoft via Wiz, SOCRadar",any ARTEX fork,high,vendor reporting
+144.172.64.60,ip,Storm-0940; failed user logins,"Microsoft via Wiz, SOCRadar",any ARTEX fork,high,vendor reporting
+144.172.64.99,ip,Storm-0940; password spray,"Microsoft via Wiz, SOCRadar",any ARTEX fork,high,vendor reporting
+104.194.150.21,ip,ARTEX-using actor targeting software vendors,Wiz,any ARTEX fork,medium,vendor reporting
+167.88.172.97,ip,ARTEX-using actor targeting software vendors,Wiz,any ARTEX fork,medium,vendor reporting
+187.15.90.217,ip,Storm-0940 campaign infrastructure,SOCRadar,any ARTEX fork,medium,vendor reporting
+187.15.89.186,ip,Storm-0940 campaign infrastructure,SOCRadar,any ARTEX fork,medium,vendor reporting
+187.15.88.186,ip,Storm-0940 campaign infrastructure,SOCRadar,any ARTEX fork,medium,vendor reporting
+38.244.50.120,ip,"ARTEX instance (port 18899), South Korean bank attacks",CrowdStrike,any ARTEX fork,high,vendor reporting
+101.53.80.20,ip,Proxy used during ARTEX activity,CrowdStrike,any ARTEX fork,medium,vendor reporting
+45.153.126.223,ip,Vapor Panda C2,CrowdStrike via SOCRadar,any ARTEX fork,high,vendor reporting
+89.46.234.50,ip,Vapor Panda C2,CrowdStrike via SOCRadar,any ARTEX fork,high,vendor reporting
+192.121.47.20,ip,Vapor Panda C2,CrowdStrike via SOCRadar,any ARTEX fork,high,vendor reporting
+101.35.6.190,ip,ARTEX infrastructure,SOCRadar,any ARTEX fork,medium,vendor reporting
+101.36.127.225,ip,ARTEX infrastructure,SOCRadar,any ARTEX fork,medium,vendor reporting
+nginxmysql.com,domain,Vapor Panda C2,CrowdStrike via SOCRadar,any ARTEX fork,high,vendor reporting
+sqlserver-sqlite.com,domain,Vapor Panda C2,CrowdStrike via SOCRadar,any ARTEX fork,high,vendor reporting
+www.ddduuuppp.com,domain,Vapor Panda C2,CrowdStrike via SOCRadar,any ARTEX fork,high,vendor reporting
+xcai.pro,domain,LLM API reseller used to reach DeepSeek,CrowdStrike,any ARTEX fork,medium,vendor reporting
+49fe70419fd19b81ca8d730a6ef7c1ec71b681d60b390761070d42686c7d2068,sha256,Renamed GameHook executable (svchost.exe),CrowdStrike via SOCRadar,any ARTEX fork,high,vendor reporting
+3fb5a9fb3e2cb1d6208966bd4e55d10282d19c7250d827efa560463d60a12ee4,sha256,graphics-hook-filter64.dll,CrowdStrike via SOCRadar,any ARTEX fork,high,vendor reporting
+364251838edfcf5ef1107fa692da3c5bd9a540482449f645992830134bf807ab,sha256,graphics-hook_config.bin,CrowdStrike via SOCRadar,any ARTEX fork,high,vendor reporting

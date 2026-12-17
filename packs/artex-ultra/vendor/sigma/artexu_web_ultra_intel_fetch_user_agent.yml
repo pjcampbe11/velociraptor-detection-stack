@@ -1,0 +1,20 @@
+title: ARTEX Ultra Intel Hub Pulling a Threat Feed
+id: 20dfab0b-fea4-49b9-98bd-ef2709128dd0
+status: experimental
+description: Detects the ARTEX Ultra threat-intel hub (security/intel/fetch.go) polling a MISP, TAXII or HTTP feed you publish. The source is an Ultra control host. Playbook U05.
+author: artex-ultra-detection
+date: 2026-12-14
+references:
+    - https://github.com/markmini1234/ARTEX-Ultra
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-user-agent|startswith: 'ARTEX-Ultra/'
+    condition: selection
+falsepositives:
+    - Researchers evaluating ARTEX Ultra
+level: low
+tags:
+    - attack.reconnaissance
+    - attack.t1597

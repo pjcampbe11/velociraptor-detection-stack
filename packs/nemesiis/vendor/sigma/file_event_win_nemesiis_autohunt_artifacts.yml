@@ -1,0 +1,38 @@
+title: NemesIIS Autohunt Worm Files Written to Disk
+id: 0d9e7a35-81c4-4f62-a6b9-3c5e2d8f71b4
+status: experimental
+description: |
+    Detects files written by the NemesIIS Autohunt worm and loader: the worm binary
+    sihosts.exe, executables in the Public staging folders, the fake iisadmin.exe in the
+    Fonts folder, and the WinRing0 driver its XMRig miner loads.
+references:
+    - https://x.com/ESETresearch/status/2132531261348487376
+author: nemesiis-detection contributors
+date: 2026-12-15
+tags:
+    - attack.command-and-control
+    - attack.t1105
+    - attack.defense-evasion
+    - attack.t1036.005
+    - cve.2026-142748
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection_worm:
+        TargetFilename|endswith:
+            - '\sihosts.exe'
+            - '\Windows\Fonts\iisadmin.exe'
+    selection_public_dir:
+        TargetFilename|contains:
+            - '\Users\Public\MicrosoftEdgeUpdate\'
+            - '\Users\Public\Update\'
+            - '\Users\Public\Music\Windows\'
+    selection_public_ext:
+        TargetFilename|endswith: '.exe'
+    selection_driver:
+        TargetFilename|endswith: '\WinRing0x64.sys'
+    condition: selection_worm or (selection_public_dir and selection_public_ext) or selection_driver
+falsepositives:
+    - WinRing0x64.sys ships with some hardware monitoring tools (OpenHardwareMonitor and forks); expect it on workstations, not on IIS servers
+level: high

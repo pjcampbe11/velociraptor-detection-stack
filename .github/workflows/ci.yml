@@ -1,0 +1,67 @@
+# CI: everything that can break a hunt is checked before it reaches a server.
+#   1. tests        pytest (VQL traps, YARA/YARA-X compile, SIDs, VT limits, leak checks, API commands)
+#   2. reproducible build.py / build_vt.py / build_diagrams.py output must match what is committed
+#   3. verify       every artifact parsed by the real Velociraptor binary (SHA-256 pinned)
+#   4. docs + shell links in every Markdown file resolve; shellcheck on the cloud scripts
+# Publishing to a server is deliberately NOT done here: the API certificate is an admin
+# credential. Run scripts/stack.py publish from the hunt box, or add a protected job with the
+# certificate in an environment secret if you accept that risk.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  VELO_VERSION: "0.77.4"
+  # sha256 of velociraptor-v0.77.4-linux-amd64 from the release page. Fill it in when you fork;
+  # the step refuses to run an unverified binary when it is set and the hash differs.
+  VELO_SHA256: ""
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install
+        run: |
+          python -m pip install -r requirements.txt yara-x pillow
+      - name: pytest
+        run: python -m pytest -q
+      - name: build is reproducible
+        run: |
+          python scripts/build.py
+          python scripts/build_vt.py
+          python scripts/build_diagrams.py
+          # MANIFEST.json carries a timestamp; everything else must be byte-identical.
+          git diff --exit-code -- . ':(exclude)artifacts/build/MANIFEST.json' ':(exclude)docs/port-report.md'
+      - name: docs links
+        run: python scripts/check_docs.py
+      - name: shellcheck
+        run: shellcheck install/cloud/*.sh
+
+  verify:
+    runs-on: ubuntu-24.04
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: get velociraptor
+        run: |
+          url="https://github.com/Velocidex/velociraptor/releases/download/v${VELO_VERSION}/velociraptor-v${VELO_VERSION}-linux-amd64"
+          curl -fsSL -o velociraptor "$url"
+          if [ -n "$VELO_SHA256" ]; then echo "$VELO_SHA256  velociraptor" | sha256sum -c -; else sha256sum velociraptor; fi
+          chmod +x velociraptor
+      - name: artifacts verify
+        run: |
+          rc=0
+          for f in artifacts/build/*.yaml; do
+            [ "$(basename "$f")" = "MANIFEST.json" ] && continue
+            if ./velociraptor artifacts verify "$f" >/tmp/out 2>&1; then echo "ok   $f"; else echo "FAIL $f"; cat /tmp/out; rc=1; fi
+          done
+          exit $rc

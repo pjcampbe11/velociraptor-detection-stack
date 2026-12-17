@@ -1,0 +1,35 @@
+title: Cisco ASA/FTD Device Startup (Correlate With Change Records)
+id: 599bdf5c-eedd-5884-a942-76b05317ecf0
+status: experimental
+description: |
+    Detects the ASA/FTD startup message (199005). On its own this is a building block: a
+    startup with no reload command (199001) and no failover switch (104001/104002) in the
+    hour before is an unplanned reload, the end state of failed exploitation of
+    CVE-2026-131524 and of the exploited DoS bugs CVE-2026-20349 and CVE-2026-76418. The
+    KQL and SPL top-1 queries do that correlation; Sigma can't express "no event before".
+references:
+    - https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV
+    - https://sec.cloudapps.cisco.com/security/center/resources/detection_guide_for_continued_attacks
+    - https://www.ncsc.gov.uk/static-assets/documents/malware-analysis-reports/RayInitiator-LINE-VIPER/ncsc-mar-rayinitiator-line-viper.pdf
+author: asaftd-vpn-detection contributors
+date: 2026-12-16
+tags:
+    - attack.impact
+    - attack.t1499.004
+    - cve.2026-131524
+    - cve.2026-76418
+    - cve.2026-20349
+logsource:
+    product: cisco
+    service: asa
+    definition: |
+        Cisco ASA / FTD syslog. Map MessageId to the six-digit message ID (message_id,
+        DeviceEventClassID) and Message to the message text. FTD uses the same IDs with an
+        %FTD- prefix.
+detection:
+    selection:
+        MessageId: 199005
+    condition: selection
+falsepositives:
+    - Planned reloads, upgrades and power events
+level: low

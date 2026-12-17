@@ -1,0 +1,4 @@
+# Build and test (scripts/build.py, scripts/sync_packs.py, tests/)
+PyYAML>=6.0
+yara-python>=4.5      # compile-checks every YARA rule before it ships
+pytest>=8.0

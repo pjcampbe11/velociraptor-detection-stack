@@ -1,0 +1,35 @@
+# title: one-time setup on the hunt box
+# 1. Python venv + dependencies + the test suite
+$ .\scripts\Setup-Dev.ps1
+Requirement already satisfied: PyYAML>=6.0 in .\.venv\Lib\site-packages (from -r C:\Users\analyst\velociraptor-detection-stack\requirements.txt (line 2)) (6.0.5)
+Requirement already satisfied: yara-python>=4.5 in .\.venv\Lib\site-packages (from -r C:\Users\analyst\velociraptor-detection-stack\requirements.txt (line 3)) (4.5.4)
+Requirement already satisfied: pytest>=8.0 in .\.venv\Lib\site-packages (from -r C:\Users\analyst\velociraptor-detection-stack\requirements.txt (line 4)) (9.2.0)
+... (+5 similar)
+...........................................s...                          [100%]
+46 passed, 1 skipped in 5.94s
+Ready. Use python for scripts\build.py, stack.py and respond.py.
+@pause 1
+# 2. what the installer will change (dry run: nothing is touched)
+$ .\install\Install-DetectionStack.ps1 -DryRun -SkipSuricata -HomeNet 192.0.2.0/24
+=== Velociraptor
+  velociraptor.exe: Valid - CN=Rapid7 LLC, O=Rapid7 LLC, L=Boston, S=Massachusetts, C=US
+  [dry-run] create C:\ProgramData\Velociraptor (bin, artifacts, logs)
+  configs already exist - kept (delete them to regenerate; that also changes the CA)
+  [dry-run] lock the folder to SYSTEM and Administrators (configs hold the CA private key)
+  [dry-run] move 1 old Custom.* definition(s) out of C:\ProgramData\Velociraptor\artifacts (they block publishing)
+  [dry-run] register task "Velociraptor Server" (SYSTEM, at boot) and start it
+  client service already installed
+  [dry-run] publish built artifacts through the API (stack.py publish)
+  GUI login: create your own user (you type the password; LESSON 3 applies, so restart after):
+    & 'C:\ProgramData\Velociraptor\bin\velociraptor.exe' --config 'C:\ProgramData\Velociraptor\server.config.yaml' user add <name> --role administrator
+    Stop-ScheduledTask 'Velociraptor Server'; Start-ScheduledTask 'Velociraptor Server'
+  then open https://127.0.0.1:8889 (self-signed certificate warning is expected).
+=== Done
+  Next: python scripts\stack.py --api api.config.yaml clients
+        python scripts\stack.py --api api.config.yaml hunt
+@pause 1
+# 3. pull the current LOLDrivers list for the BYOVD hunt
+$ python scripts/sync_loldrivers.py
+2237 driver hashes (319 malicious, 1918 vulnerable) -> C:\Users\analyst\velociraptor-detection-stack\data\loldrivers\loldrivers_sha256.csv
+next: python scripts/build.py
+@pause 1

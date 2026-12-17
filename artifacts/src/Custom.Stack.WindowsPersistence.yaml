@@ -1,0 +1,107 @@
+# Hand-written port of the endpoint hunts in azure-hybrid-threat-hunting
+# (kql/sentinel/endpoint/*.kql and kql/xdr/endpoint/lolbin-download-execute.kql).
+# The KQL reads a SIEM; this reads the same events straight from the host's own logs,
+# so it works on machines that never shipped logs anywhere.
+name: Custom.Stack.WindowsPersistence
+description: |
+  Generic Windows abuse and persistence hunt, read from the local event logs.
+
+    EncodedPowerShell  4688 PowerShell with -enc / FromBase64String / download cradles / hidden window
+    LolbinDownload     4688 certutil, bitsadmin, mshta, regsvr32, rundll32 fetching or decoding
+    LogCleared         Security 1102, System 104, audit policy change 4719
+    NewServices        System 7045 with a binary in a user-writable path or a script host in it
+    NewTasks           Security 4698 whose task XML runs a script host or a user-writable path
+    DefenderExclusions current Defender exclusion paths, processes and extensions
+
+  4688 sources need "Audit Process Creation" with command-line logging. An empty
+  result from a host without it means no data, not no activity; the Coverage
+  source says which logs were readable.
+author: velociraptor-detection-stack contributors
+type: CLIENT
+
+parameters:
+  - name: LookbackDays
+    type: int
+    default: "30"
+  - name: EventLogDirectory
+    default: C:/Windows/System32/winevt/Logs
+  - name: EncodedPsRegex
+    default: (?i)(\s-e(nc|ncodedcommand)?\s|frombase64string|downloadstring|downloadfile|net\.webclient|invoke-webrequest|\biwr\b|\biex\b|invoke-expression|-w(indowstyle)?\s+hidden)
+  - name: LolbinRegex
+    default: (?i)((certutil(\.exe)?.*(-urlcache|-decode|-split|/urlcache|/decode))|(bitsadmin(\.exe)?.*(/transfer|/addfile))|((mshta|regsvr32|rundll32)(\.exe)?.*(https?:|javascript:|scrobj)))
+  - name: SuspectPathRegex
+    default: (?i)(\\users\\|\\temp\\|\\programdata\\|\\perflogs\\|\\appdata\\|powershell|cmd\.exe\s*/c|rundll32|regsvr32|mshta|https?://)
+
+sources:
+  - name: Coverage
+    query: |
+      SELECT Name, Size, Mtime FROM glob(globs=EventLogDirectory + "/{Security,System,Microsoft-Windows-PowerShell%4Operational,Microsoft-Windows-Sysmon%4Operational}.evtx")
+
+  - name: EncodedPowerShell
+    query: |
+      LET Since <= now() - LookbackDays * 86400
+      SELECT timestamp(epoch=System.TimeCreated.SystemTime) AS Time,
+             EventData.SubjectUserName AS User, EventData.ParentProcessName AS Parent,
+             EventData.NewProcessName AS Image, EventData.CommandLine AS CommandLine
+      FROM parse_evtx(filename=EventLogDirectory + "/Security.evtx")
+      WHERE System.EventID.Value = 4688 AND System.TimeCreated.SystemTime > Since
+        AND EventData.NewProcessName =~ "(?i)\\\\(powershell|pwsh)\\.exe$"
+        AND EventData.CommandLine =~ EncodedPsRegex
+
+  - name: LolbinDownload
+    query: |
+      LET Since <= now() - LookbackDays * 86400
+      SELECT timestamp(epoch=System.TimeCreated.SystemTime) AS Time,
+             EventData.SubjectUserName AS User, EventData.ParentProcessName AS Parent,
+             EventData.NewProcessName AS Image, EventData.CommandLine AS CommandLine
+      FROM parse_evtx(filename=EventLogDirectory + "/Security.evtx")
+      WHERE System.EventID.Value = 4688 AND System.TimeCreated.SystemTime > Since
+        AND EventData.CommandLine =~ LolbinRegex
+
+  - name: LogCleared
+    # One branch per event type: 1102 and 104 carry UserData, 4719 carries EventData.
+    # Reading a field an event does not have logs "Symbol not found" on every row.
+    query: |
+      LET Since <= now() - LookbackDays * 86400
+      SELECT * FROM chain(
+        a={ SELECT timestamp(epoch=System.TimeCreated.SystemTime) AS Time, "Security log cleared (1102)" AS What,
+                   UserData.LogFileCleared.SubjectUserName AS User
+            FROM parse_evtx(filename=EventLogDirectory + "/Security.evtx")
+            WHERE System.EventID.Value = 1102 AND System.TimeCreated.SystemTime > Since },
+        b={ SELECT timestamp(epoch=System.TimeCreated.SystemTime) AS Time, "Audit policy changed (4719)" AS What,
+                   EventData.SubjectUserName AS User
+            FROM parse_evtx(filename=EventLogDirectory + "/Security.evtx")
+            WHERE System.EventID.Value = 4719 AND System.TimeCreated.SystemTime > Since },
+        c={ SELECT timestamp(epoch=System.TimeCreated.SystemTime) AS Time, "Event log cleared (System 104)" AS What,
+                   UserData.LogFileCleared.SubjectUserName AS User
+            FROM parse_evtx(filename=EventLogDirectory + "/System.evtx")
+            WHERE System.EventID.Value = 104 AND System.TimeCreated.SystemTime > Since })
+
+  - name: NewServices
+    query: |
+      LET Since <= now() - LookbackDays * 86400
+      SELECT timestamp(epoch=System.TimeCreated.SystemTime) AS Time, EventData.ServiceName AS Service,
+             EventData.ImagePath AS ImagePath, EventData.AccountName AS Account, EventData.StartType AS StartType
+      FROM parse_evtx(filename=EventLogDirectory + "/System.evtx")
+      WHERE System.EventID.Value = 7045 AND System.TimeCreated.SystemTime > Since
+        AND EventData.ImagePath =~ SuspectPathRegex
+
+  - name: NewTasks
+    query: |
+      LET Since <= now() - LookbackDays * 86400
+      -- Match only the <Actions> block. Matching the whole XML flagged ordinary vendor
+      -- tasks (OneDrive, BitLocker) because their Author/Principal mention user paths.
+      LET Created = SELECT timestamp(epoch=System.TimeCreated.SystemTime) AS Time, EventData.SubjectUserName AS User,
+             EventData.TaskName AS Task,
+             regex_replace(source=EventData.TaskContent, re="(?s)^.*<Actions[^>]*>(.*)</Actions>.*$", replace="$1") AS Actions
+      FROM parse_evtx(filename=EventLogDirectory + "/Security.evtx")
+      WHERE System.EventID.Value = 4698 AND System.TimeCreated.SystemTime > Since
+      SELECT * FROM Created WHERE Actions =~ SuspectPathRegex
+
+  - name: DefenderExclusions
+    query: |
+      SELECT OSPath.Dirname.Basename AS Kind, Name AS Exclusion, Mtime AS KeyWritten
+      FROM glob(accessor="registry", globs=[
+        "HKEY_LOCAL_MACHINE/SOFTWARE/Microsoft/Windows Defender/Exclusions/Paths/*",
+        "HKEY_LOCAL_MACHINE/SOFTWARE/Microsoft/Windows Defender/Exclusions/Processes/*",
+        "HKEY_LOCAL_MACHINE/SOFTWARE/Microsoft/Windows Defender/Exclusions/Extensions/*"])

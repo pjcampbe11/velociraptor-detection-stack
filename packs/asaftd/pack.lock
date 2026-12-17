@@ -1,0 +1,18 @@
+{
+ "upstream_commit": "not a git checkout",
+ "files": {
+  "iocs.csv": "bcc91dd4ec01e951604f580b5f31b9d21a1d456a8004e09f82436dd051f522de",
+  "sigma/file_event_lnx_fmc_intrusion_artifacts.yml": "1f10bf35f8e89015172c4d5546a1cd5ce405af72e8dd2b2099d4ec7aece2e2b9",
+  "sigma/net_cisco_asa_account_or_aaa_change.yml": "2f1934a8f94f49e871a8d3ae5d57fa3b085770c8dc3ee4280eea0aa809a8a5f1",
+  "sigma/net_cisco_asa_capture_or_copy_off_box.yml": "cd1ca6446cd6a1688026c2124d3eb916617fa7722df3151ca8d038c6993eeacc",
+  "sigma/net_cisco_asa_internal_fault.yml": "deb1b606cdcc2e260419b881fec5d37c57d3c822774655df6769ba7a2016936a",
+  "sigma/net_cisco_asa_logging_or_integrity_tamper.yml": "df04a8914d011aaef5e3e00c5201dd55a83ea07827a5beccc0a8c0815e01bbc3",
+  "sigma/net_cisco_asa_mgmt_opened_on_outside.yml": "d5024c5abb22879b5313a7094630aa1635daaa4cf20fe1b282d57ee0c3a11324",
+  "sigma/net_cisco_asa_startup_after_reload.yml": "810e1d0e401b4ea439ab358610a38c669297b142a944df5ed9df9f5d5e693b38",
+  "sigma/net_connection_fmc_talos_iocs.yml": "80d900ab6e94152b0cbccbedba59586771038aed5fdb4a1e3054759f79189349",
+  "sigma/proc_creation_lnx_fmc_cmd_jar_user_db_query.yml": "858f75f793af468546670f69fc950a145d030f9754c1c1d03b508d7d9e470a4d",
+  "sigma/proc_creation_lnx_fmc_license_tmp_package_info.yml": "06802daa9d601fc0f8723088618f1d518076942348991ca69cad24514a5859c7",
+  "sigma/proc_creation_lnx_fmc_reverse_shell_mkfifo.yml": "810e6edb0edfc1c3ce71b91271526c0d885a9f1214ae4dabd0ae337a7cf6df39",
+  "sigma/proc_creation_lnx_fmc_socks_proxy_tunnel.yml": "73eaefa73ac94ae8ba9fb71972230c9b23dfc70b7ca009ef831cb8d3ff850132"
+ }
+}

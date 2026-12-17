@@ -1,0 +1,20 @@
+{
+ "upstream_commit": "not a git checkout",
+ "files": {
+  "iocs.csv": "03552c3355806d970f48e0498799b1910bd85dd541fb603e68c172b12f2da466",
+  "sigma/dns_query_win_nemesiis_autohunt_c2.yml": "b982f6ec940979ab54d26ea9ca35d1b173f82b9f2aa7d1c864d31678ab7b50a9",
+  "sigma/file_event_win_nemesiis_artifacts.yml": "508bb2baac07cac07a9388367f3041bd5a442991199fb2ec285ba9731edf33f4",
+  "sigma/file_event_win_nemesiis_autohunt_artifacts.yml": "c976c8215fa3da333e935c88f891398712b4d805ab7baf7945a05f29834e7805",
+  "sigma/proc_creation_win_iis_w3wp_suspicious_child.yml": "618f3af017f4794c63d9f7c75f99d2ad76378e33365c6cf204127548b3d565bf",
+  "sigma/proc_creation_win_iis_w3wp_vbc_compile.yml": "76278528f69886497dc3e7e0524d5947030499d66b1c32e33aba9abc31876be6",
+  "sigma/proc_creation_win_nemesiis_autohunt_worm.yml": "28701f976e8c98732f21fe270a5523d14924e198f657a0dd0db61f1650d5e47c",
+  "sigma/proc_creation_win_nemesiis_edge_lookalike_task.yml": "9c18d0ab59b4add0f9e9f6af1b67373eec8d93a5658b00dbd2d4d4810b524bee",
+  "sigma/proc_creation_win_nemesiis_secret_theft_and_staging.yml": "ae8e586ec24a0f5641ae107c12744c93a5d3ffc198e524256b85fada98b47146",
+  "sigma/registry_set_win_nemesiis_runkey.yml": "ed495c62921090b3a5c4a5d087aa96e128dcce5d2df1ae7b1c57068cd7492d27",
+  "sigma/web_nemesiis_autohunt_useragent.yml": "5a120a4471392398bcf0c1ec0725bc92df5f6069dfd4dee1cdf61fe22bca6b1c",
+  "sigma/web_nemesiis_exploit_request.yml": "b5882fa6cfefefa224753771109fc188e5ddba709d7d92c356171a126c64090d",
+  "sigma/web_nemesiis_output_file_fetch.yml": "178697421f5075fbee6fdf013f048b5063533688f4ee321fda140c1b46fb254b",
+  "sigma/web_nemesiis_scan_probe.yml": "55a77849d6abd5627a5ad831ee59987f24b66ba080a89398b3f9867fb2da7c48",
+  "sigma/win_security_nemesiis_winsxs_carrier_read.yml": "0a6a3a10b3afb4f5228625d2c7c25d3658be2cc6d27c52afbff35c737f8a6f07"
+ }
+}

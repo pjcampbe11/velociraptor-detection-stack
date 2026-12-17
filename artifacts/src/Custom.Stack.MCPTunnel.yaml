@@ -1,0 +1,102 @@
+# Hand-written port of mcp-tunnels/hunt/Find-McpTunnel.ps1 (same checks, same correlation).
+# Read-only. Works without Sysmon.
+name: Custom.Stack.MCPTunnel
+description: |
+  Finds MCP servers, stdio-to-HTTP bridges and reverse tunnel agents on a host,
+  then raises the one finding that matters: a process holding a loopback-only
+  listener while a tunnel agent holds an outbound session. Either alone is
+  normal developer noise. Together they mean a locally bound service may be
+  reachable from the internet without any inbound firewall change.
+
+  Sources follow the PowerShell hunt section by section:
+    Listeners        loopback and routable LISTEN sockets with their process
+    TunnelProcesses  cloudflared, ngrok, frpc, devtunnel ... or tunnel-shaped command lines
+    McpProcesses     MCP bridges (mcp-remote, supergateway, mcp-proxy, mcpo) and servers
+    McpConfigs       MCP client config files for every user, with SHA256 for drift checks
+    TunnelSessions   established sessions owned by tunnel agents (7844 = cloudflared)
+    TunnelDnsCache   DNS cache entries for tunnel provider domains
+    Correlation      loopback listener + live tunnel agent on the same host
+author: velociraptor-detection-stack contributors
+type: CLIENT
+
+parameters:
+  - name: TunnelNameRegex
+    default: (?i)^(cloudflared|ngrok|lt|localtunnel|tailscaled|tailscale|frpc|bore|pagekite|devtunnel|plink)(\.exe)?$
+  - name: TunnelCmdRegex
+    default: (?i)(tunnel\s+--url|--authtoken|\bhttp\s+\d{2,5}\b|ssh(\.exe)?\s.*\s-R\s)
+  - name: BridgeRegex
+    default: (?i)(mcp-remote|supergateway|mcp-proxy|\bmcpo\b|stdio-to-sse)
+  - name: ServerRegex
+    default: (?i)(\bmcp\b|fastmcp|modelcontextprotocol|mcp-server)
+  - name: TunnelDomainRegex
+    default: (?i)(ngrok\.io|ngrok-free\.app|ngrok\.com|trycloudflare\.com|argotunnel\.com|devtunnels\.ms|loca\.lt|lhr\.life|serveo\.net|pagekite\.me|ts\.net)$
+  - name: ConfigGlobs
+    type: csv
+    default: |
+      Glob
+      C:/Users/*/.claude.json
+      C:/Users/*/.claude/settings.json
+      C:/Users/*/.claude/mcp.json
+      C:/Users/*/AppData/Roaming/Claude/claude_desktop_config.json
+      C:/Users/*/.cursor/mcp.json
+      C:/Users/*/AppData/Roaming/Code/User/mcp.json
+      C:/Users/*/.codeium/windsurf/mcp_config.json
+      C:/ProgramData/ClaudeCode/managed-settings.json
+      C:/Users/*/source/**4/.mcp.json
+      C:/Users/*/repos/**4/.mcp.json
+      C:/Users/*/git/**4/.mcp.json
+
+sources:
+  - name: Listeners
+    query: |
+      SELECT * FROM foreach(
+        row={ SELECT Pid, Laddr.IP AS LocalAddress, Laddr.Port AS LocalPort FROM netstat() WHERE Status = "LISTEN" },
+        query={ SELECT if(condition=LocalAddress IN ("127.0.0.1", "::1"), then="LoopbackListener", else="RoutableListener") AS Category,
+                       LocalAddress, LocalPort, Pid, Name, Exe, CommandLine
+                FROM pslist(pid=Pid) })
+
+  - name: TunnelProcesses
+    query: |
+      SELECT Pid, Ppid, Name, Exe, CommandLine, Username, CreateTime
+      FROM pslist()
+      WHERE Name =~ TunnelNameRegex OR CommandLine =~ TunnelCmdRegex
+
+  - name: McpProcesses
+    query: |
+      SELECT if(condition=CommandLine =~ BridgeRegex, then="McpBridge", else="McpServer") AS Category,
+             Pid, Ppid, Name, CommandLine, Username, CreateTime
+      FROM pslist()
+      WHERE CommandLine =~ BridgeRegex
+         OR (CommandLine =~ ServerRegex AND NOT CommandLine =~ "(?i)velociraptor")
+
+  - name: McpConfigs
+    query: |
+      SELECT OSPath, Size, Mtime, hash(path=OSPath, hashselect="SHA256").SHA256 AS SHA256
+      FROM glob(globs=ConfigGlobs.Glob)
+      WHERE NOT IsDir
+
+  - name: TunnelSessions
+    query: |
+      SELECT * FROM foreach(
+        row={ SELECT Pid, Raddr.IP AS RemoteIP, Raddr.Port AS RemotePort, Laddr.Port AS LocalPort
+              FROM netstat() WHERE Status = "ESTAB" },
+        query={ SELECT Pid, Name, CommandLine, RemoteIP, RemotePort, LocalPort
+                FROM pslist(pid=Pid) WHERE Name =~ TunnelNameRegex OR RemotePort = 7844 })
+
+  - name: TunnelDnsCache
+    query: |
+      SELECT Entry, Data FROM wmi(query="SELECT Entry, Data FROM MSFT_DNSClientCache", namespace="ROOT/StandardCimv2")
+      WHERE Entry =~ TunnelDomainRegex
+
+  - name: Correlation
+    query: |
+      LET Loopback = SELECT Pid FROM netstat()
+        WHERE Status = "LISTEN" AND Laddr.IP IN ("127.0.0.1", "::1") AND Laddr.Port > 0
+      LET Tunnels = SELECT Pid, Name FROM pslist() WHERE Name =~ TunnelNameRegex OR CommandLine =~ TunnelCmdRegex
+      LET L <= SELECT count() AS N FROM Loopback GROUP BY 1
+      LET T <= SELECT * FROM Tunnels
+      SELECT if(condition=L[0].N > 0 AND len(list=T) > 0, then="CORRELATION_HIT", else="CorrelationClear") AS Result,
+             L[0].N AS LoopbackListeners, len(list=T) AS TunnelProcesses,
+             join(array=T.Name, sep=",") AS TunnelNames,
+             "Locally bound service may be internet-reachable with no inbound rule change" AS Note
+      FROM scope()

@@ -1,0 +1,50 @@
+title: Request for a Path ARTEX Ultra Scores as a Honeypot Lure
+id: acb89bcd-5c5e-491b-83c1-df3b825ccec6
+status: experimental
+description: Detects requests for source-control, credential and backup paths that ARTEX Ultra's honeypot assessment (security/policy/honeypot.go) treats as lures. Ultra must request the path before scoring it, so the first touch still reaches you. Pair with touch-and-stop (playbook U13). Playbook U12.
+author: artex-ultra-detection
+date: 2026-12-14
+references:
+    - https://github.com/markmini1234/ARTEX-Ultra
+logsource:
+    category: webserver
+detection:
+    selection_scm:
+        cs-uri-stem|endswith:
+            - '/.git/config'
+            - '/.git/HEAD'
+            - '/.git/index'
+            - '/.svn/entries'
+    selection_cred:
+        cs-uri-stem|endswith:
+            - '/.env'
+            - '/id_rsa'
+            - '/id_ed25519'
+            - '/credentials.json'
+            - '/secrets.yaml'
+            - '/secrets.yml'
+            - '/secrets.json'
+    selection_backup_name:
+        cs-uri-stem|contains:
+            - '/backup'
+            - '/www'
+            - '/site'
+            - '/database'
+            - '/db'
+    selection_backup_ext:
+        cs-uri-stem|endswith:
+            - '.zip'
+            - '.tar'
+            - '.tgz'
+            - '.sql'
+            - '.dump'
+            - '.pkl'
+    condition: selection_scm or selection_cred or (selection_backup_name and selection_backup_ext)
+falsepositives:
+    - Generic vulnerability scanners and bots probe these paths constantly; correlate with other ARTEX signals
+level: medium
+tags:
+    - attack.discovery
+    - attack.t1083
+    - attack.credential-access
+    - attack.t1552.001

@@ -1,0 +1,39 @@
+# title: VirusTotal Livehunt / Retrohunt from the same packs
+# score every pack's strings and IOCs, emit VT-ready rulesets
+$ python scripts/build_vt.py --private-dir ../private_packs
+vt/: 4 pack(s)
+vt-private/: 2 pack(s) (never committed; vt_hunt.py needs --allow-private)
+  vt\livehunt\aof.yar  8 rules
+  vt\livehunt\artex-ultra.yar  3 rules
+  vt\livehunt\asaftd.yar  1 rules
+  ... (+8 similar)
+@pause 1
+# dry run by default - add --send (and a VT key) to submit
+$ python scripts/vt_hunt.py retro vt/retrohunt/nemesiis.yar --corpus goodware
+[dry-run] POST https://www.virustotal.com/api/v3/intelligence/retrohunt_jobs
+{
+ "data": {
+  "type": "retrohunt_job",
+  "attributes": {
+   "rules": "<4292 bytes, 2 rules>",
+   "corpus": "goodware"
+  }
+ }
+}
+[dry-run] POST https://www.virustotal.com/api/v3/intelligence/hunting_rulesets
+{
+ "data": {
+  "type": "hunting_ruleset",
+  "attributes": {
+   "name": "stack-nemesiis",
+   "rules": "<8166 bytes, 3 rules>",
+   "enabled": true,
+   "limit": 100,
+   "match_object_type": "file",
+   "notification_emails": [
+    "analyst@example.org"
+   ]
+  }
+ }
+}
+@pause 1

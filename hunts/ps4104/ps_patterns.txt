@@ -1,0 +1,1 @@
+(?i)(frombase64string|downloadstring|downloadfile|net\.webclient|reflection\.assembly\]::load|virtualalloc|amsiutils|amsiinitfailed|invoke-mimikatz|sekurlsa|invoke-shellcode|add-mppreference.*exclusion|set-mppreference.*disable|-w(indowstyle)? hidden|IEX\s*\(|invoke-expression)
